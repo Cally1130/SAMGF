@@ -1,0 +1,25 @@
+{
+  "release": "1.4.0",
+  "ticket": "CHG-2041",
+  "author": "developer-a",
+  "ai_assisted": true,
+  "changed_files": ["src/app/reports.py", "src/crgf/policies/reference-policy.json"],
+  "gates": {
+    "unit_tests": "pass",
+    "authorization_negative_tests": "pass",
+    "static_analysis": {"status": "pass", "critical": 0},
+    "dependency_scan": {"status": "pass", "critical": 0},
+    "secret_scan": {"status": "pass", "findings": 0}
+  },
+  "sbom": "dist/sbom.cdx.json",
+  "artifact": {
+    "path": "dist/app-1.4.0-py3-none-any.whl",
+    "sha256": "3f1c2a9b8e7d6c5b4a39281706f5e4d3c2b1a09f8e7d6c5b4a3928170615e4d3",
+    "signature": "dist/app-1.4.0-py3-none-any.whl.sigstore.json"
+  },
+  "approvals": [
+    {"by": "release-manager-b", "role": "release_manager"},
+    {"by": "security-officer-c", "role": "security_officer"}
+  ],
+  "_note": "Synthetic example. In a real pipeline every value is produced from tool output and approval records."
+}

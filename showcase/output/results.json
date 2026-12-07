@@ -1,0 +1,309 @@
+{
+  "framework_version": "0.2.0",
+  "seed": 2027,
+  "as_of": "2027-06-30",
+  "generated_at": "2026-12-07T22:53:29+00:00",
+  "synthetic": true,
+  "contains_real_patient_data": false,
+  "institution": "Synthetic Dental Clinic",
+  "units": [
+    {
+      "id": "front-desk",
+      "department": "Front Desk and Scheduling",
+      "application": "appointment-scheduling",
+      "pilot": true
+    },
+    {
+      "id": "billing",
+      "department": "Billing and Insurance Claims",
+      "application": "billing-and-claims",
+      "pilot": true
+    },
+    {
+      "id": "patient-records",
+      "department": "Patient Records Office",
+      "application": "records-requests",
+      "pilot": false
+    },
+    {
+      "id": "hygiene",
+      "department": "Hygiene Services",
+      "application": "recall-reminders",
+      "pilot": false
+    },
+    {
+      "id": "general-dentistry",
+      "department": "General Dentistry",
+      "application": "operatory-scheduling",
+      "pilot": false
+    },
+    {
+      "id": "orthodontics",
+      "department": "Orthodontics",
+      "application": "payment-plans",
+      "pilot": false
+    },
+    {
+      "id": "imaging",
+      "department": "Dental Imaging",
+      "application": "imaging-access-requests",
+      "pilot": false
+    },
+    {
+      "id": "administration",
+      "department": "Clinic Administration",
+      "application": "supply-ordering",
+      "pilot": false
+    }
+  ],
+  "role_labels": {
+    "reader": "staff who view schedules, accounts or requests",
+    "editor": "staff who book appointments or update accounts",
+    "app_admin": "practice manager for the department's application",
+    "requester": "clinic staff requesting a supply or equipment purchase",
+    "reviewer": "office manager",
+    "approver": "clinic director"
+  },
+  "patient_data_level": 3,
+  "pilot_departments": 2,
+  "departments": 8,
+  "targets": [
+    {
+      "id": 1,
+      "target": "15-25% reduction in duplicated permission logic",
+      "low": 15,
+      "high": 25,
+      "deliverables": [
+        "A1",
+        "D1"
+      ],
+      "unit": "applications with their own permission logic",
+      "baseline": 8,
+      "after": 6,
+      "change_pct": 25.0,
+      "assumptions": [
+        "The clinic's 8 departmental applications each have their own role checks at baseline.",
+        "The Years 1-2 pilot moves 2 applications (appointment scheduling, and billing and claims) to the central model, the roadmap's Years 1-2 milestone of at least 2 departments."
+      ],
+      "mechanism": "D1 inventory found local role checks in 8 of 8 applications before and 6 after; migrated applications call the A1 policy engine.",
+      "status": "within"
+    },
+    {
+      "id": 2,
+      "target": "10-20% reduction in access misconfiguration incidents",
+      "low": 10,
+      "high": 20,
+      "deliverables": [
+        "A1",
+        "A3"
+      ],
+      "unit": "misconfigurations found in an access review",
+      "baseline": 32,
+      "after": 24,
+      "change_pct": 25.0,
+      "assumptions": [
+        "8 clinic departments x 30 synthetic staff accounts. In each department, 2 staff can update appointments or accounts but never do (over-permissioned), and 2 accounts belong to staff who no longer use them (dormant).",
+        "Only the 2 pilot departments (front desk, billing) are integrated, so only their audit data is analyzed. The records accessed are placeholder patient IDs at data level 3.",
+        "A reviewer confirms each finding before it is remediated; no change is automatic."
+      ],
+      "mechanism": "A3 produced 8 findings in the pilot departments: 8 true positives, 0 false positives, recall 100% on injected cases.",
+      "status": "above"
+    },
+    {
+      "id": 3,
+      "target": "20-30% reduction in manual deployment steps",
+      "low": 20,
+      "high": 30,
+      "deliverables": [
+        "B1"
+      ],
+      "unit": "manual steps per release",
+      "baseline": 14,
+      "after": 6,
+      "change_pct": 57.14285714285714,
+      "assumptions": [
+        "A 14-step manual release procedure (listed in the appendix).",
+        "Steps the B1 template performs as pipeline jobs count as automated; approvals, deployment and smoke tests stay manual."
+      ],
+      "mechanism": "The B1 template automates 8 of 14 steps. The release gate approved the complete example manifest and blocked the same manifest with a failed secret scan.",
+      "steps": [
+        [
+          "Run unit tests on the developer's machine",
+          true
+        ],
+        [
+          "Run the static-analysis tool by hand and attach the report",
+          true
+        ],
+        [
+          "Run the dependency scanner by hand",
+          true
+        ],
+        [
+          "Search the diff for secrets by eye",
+          true
+        ],
+        [
+          "Build the release artifact on a workstation",
+          true
+        ],
+        [
+          "Compute and record the artifact checksum",
+          true
+        ],
+        [
+          "Record the list of changed files for the release",
+          true
+        ],
+        [
+          "Copy the ticket number into the release record",
+          true
+        ],
+        [
+          "Email the release manager for approval",
+          false
+        ],
+        [
+          "Wait for the security reviewer when access code changed",
+          false
+        ],
+        [
+          "Copy the artifact to the server",
+          false
+        ],
+        [
+          "Apply configuration changes on the server",
+          false
+        ],
+        [
+          "Run the smoke test checklist",
+          false
+        ],
+        [
+          "Announce the release to clinic staff",
+          false
+        ]
+      ],
+      "status": "above"
+    },
+    {
+      "id": 4,
+      "target": "10-20% decrease in rollback incidents caused by configuration errors",
+      "low": 10,
+      "high": 20,
+      "deliverables": [
+        "B1",
+        "B2"
+      ],
+      "unit": "rollbacks from configuration errors",
+      "baseline": 10,
+      "after": 3,
+      "change_pct": 70.0,
+      "assumptions": [
+        "40 synthetic releases; configuration errors drawn at random: unrecorded manual edits (10%), missing settings (5%) and wrong values that were approved (10%).",
+        "At baseline every configuration error reaches production and is rolled back."
+      ],
+      "mechanism": "B2 drift detection caught 7 of 10 errors before deployment. Errors approved with the wrong value are not detectable by drift checks and remain.",
+      "status": "above"
+    },
+    {
+      "id": 5,
+      "target": "Improved release reproducibility (~20%)",
+      "low": 20,
+      "high": 20,
+      "deliverables": [
+        "B2"
+      ],
+      "unit": "releases rebuildable identically (of 40)",
+      "baseline": 19,
+      "after": 35,
+      "change_pct": 84.21052631578947,
+      "higher_is_better": true,
+      "assumptions": [
+        "At baseline a release can be rebuilt only if its configuration happened to be in version control (60%) and its build is deterministic (90%).",
+        "After adoption every release's configuration is recorded by B2; builds stay 90% deterministic."
+      ],
+      "mechanism": "B2 verified 35 of 40 releases as reproducible (configuration hash and artifact digest both matched on rebuild).",
+      "status": "above"
+    },
+    {
+      "id": 6,
+      "target": "15-25% reduction in minor IT support tickets",
+      "low": 15,
+      "high": 25,
+      "deliverables": [
+        "A1"
+      ],
+      "unit": "minor IT tickets per year",
+      "baseline": 1000,
+      "after": 877,
+      "change_pct": 12.3,
+      "assumptions": [
+        "1000 minor tickets a year: 600 access changes and 400 other.",
+        "Access requests are spread evenly across departments; 85% ask for a delegable role.",
+        "Delegated administration is available only in the 2 pilot applications."
+      ],
+      "mechanism": "123 access changes were made by practice managers through audited delegated administration (A1 may_grant); non-delegable roles still went to IT.",
+      "status": "below"
+    },
+    {
+      "id": 7,
+      "target": "10-20% decrease in approval workflow processing time",
+      "low": 10,
+      "high": 20,
+      "deliverables": [
+        "C1"
+      ],
+      "unit": "mean hours from request to final approval",
+      "baseline": 27.5,
+      "after": 10.8,
+      "change_pct": 60.75089161860965,
+      "assumptions": [
+        "120 synthetic supply and equipment purchase requests from clinic departments (for example sterilization pouches, an intraoral camera, a dental chair repair); decision time 1-6 h per step in both cases.",
+        "Baseline: every purchase request is reviewed by the office manager and approved by the clinic director by email, 4-16 h before each person notices it.",
+        "After: the C1 template routes in the application (1-8 h to notice), and requests at or below 10,000 skip review under its routing rule."
+      ],
+      "mechanism": "All 120 requests ran through the C1 purchase-approval template with role checks, separation of duties, document generation and an audit event for every step; cycle times come from the engine's timestamps.",
+      "status": "above"
+    },
+    {
+      "id": 8,
+      "target": "20-30% reduction in legacy dependency footprint in critical systems",
+      "low": 20,
+      "high": 30,
+      "deliverables": [
+        "D1"
+      ],
+      "unit": "legacy or unsupported dependencies",
+      "baseline": 32,
+      "after": 24,
+      "change_pct": 25.0,
+      "assumptions": [
+        "Each of the 8 synthetic applications starts with the same 4 legacy dependencies.",
+        "The 2 pilot applications are modernized with the D1 playbook."
+      ],
+      "mechanism": "The D1 dependency inventory counted legacy and below-supported versions against a lifecycle catalog before and after modernization.",
+      "status": "within"
+    },
+    {
+      "id": 9,
+      "target": "Full audit traceability coverage for integrated modules",
+      "low": 100,
+      "high": 100,
+      "deliverables": [
+        "A2"
+      ],
+      "unit": "% of integrated modules emitting A2 events",
+      "baseline": 0,
+      "after": 100,
+      "change_pct": null,
+      "coverage": true,
+      "assumptions": [
+        "Baseline: the clinic's integrated modules keep their own log formats, so none emits the standard A2 event (0%).",
+        "5 modules are integrated in the pilot."
+      ],
+      "mechanism": "5 of 5 modules emitted A2 events (7 events); the hash chain verified intact.",
+      "status": "meets"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "workflow_id": "document-approval",
+  "version": "1.0",
+  "description": "Generic approval routing with automatic routing by amount, separation of duties and document generation. Synthetic template; adapt fields and roles per institution.",
+  "data_level": 2,
+  "fields": {
+    "title": "string",
+    "requester_unit": "string",
+    "amount": "number"
+  },
+  "steps": [
+    {"id": "submit", "role": "requester", "permission": "workflow:submit",
+     "next": {"rules": [{"field": "amount", "op": ">", "value": 10000, "to": "review"}], "default": "approve"}},
+    {"id": "review", "role": "reviewer", "permission": "workflow:review", "next": "approve", "on_reject": "rejected"},
+    {"id": "approve", "role": "approver", "permission": "workflow:approve", "next": "generate", "on_reject": "rejected"},
+    {"id": "generate", "type": "document",
+     "template": "Approval record: '{title}' requested by {requester_unit} for {amount} has been approved.",
+     "next": "approved"}
+  ],
+  "terminal": ["approved", "rejected"]
+}

@@ -1,8 +1,0 @@
-# Next steps for a deployable research framework
-
-- **Phase 1:** Harden policy semantics (hierarchical roles, explicit deny rules, separation of duties, tenant boundaries), and demonstrate authorization on list/export/update APIs.
-- **Phase 2:** Add documented OIDC verification and approved HR/role-source connectors; version policies, trusted lifecycle event ordering, revocation and transaction-bound audit writes.
-- **Phase 3:** Build independent validation against realistic *synthetic* multi-department migration data; add a governance conformance matrix.
-- **Phase 4:** Develop opt-in privacy-preserving AI-assisted code review with human-controlled prompts, local-model options, and ground-truth evaluation; relate measured outcomes to Exhibit 9 research.
-- **Phase 5:** Implement lifecycle pipeline provenance and security-scanner evidence verification for Exhibit 10; modular policy templates for Exhibit 11; optional supervised incident-routing agents for Exhibit 12.
-- **Phase 6:** Seek external pilot interest and permission for publication. Never equate an institutional employer application with independent deployment of this entire framework.

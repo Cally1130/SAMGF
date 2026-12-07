@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/crgf/audit-event/1.0",
+  "title": "CRGF Audit Traceability Event (Deliverable A2)",
+  "description": "One security-relevant action: who, what, when, where, outcome and data category.",
+  "type": "object",
+  "required": ["event_id", "schema_version", "occurred_at", "actor", "action", "outcome", "reason",
+               "resource", "source", "policy_version", "integrity"],
+  "properties": {
+    "event_id": {"type": "string", "description": "Unique event identifier (UUID)"},
+    "schema_version": {"const": "crgf.audit/1.0"},
+    "occurred_at": {"type": "string", "format": "date-time", "description": "WHEN, in UTC"},
+    "actor": {
+      "type": "object",
+      "description": "WHO",
+      "required": ["id", "type"],
+      "properties": {
+        "id": {"type": "string"},
+        "type": {"enum": ["person", "service", "ai_agent"]},
+        "on_behalf_of": {"type": "string", "description": "Required when an ai_agent action is allowed: the delegating person"}
+      }
+    },
+    "action": {"type": "string", "description": "WHAT, as a declared permission, e.g. record:read"},
+    "outcome": {"enum": ["allow", "deny", "error", "info"]},
+    "reason": {"type": "string", "description": "Machine-readable decision reason"},
+    "resource": {
+      "type": "object",
+      "description": "WHERE, and the DATA CATEGORY",
+      "required": ["id", "organization", "department", "data_level"],
+      "properties": {
+        "id": {"type": "string"},
+        "organization": {"type": "string"},
+        "department": {"type": "string"},
+        "data_level": {"type": "integer", "minimum": 1, "maximum": 4}
+      }
+    },
+    "source": {
+      "type": "object",
+      "required": ["module"],
+      "properties": {"module": {"type": "string", "description": "Application or module that emitted the event"}}
+    },
+    "policy_version": {"type": "string", "description": "Role-model policy id and version used for the decision"},
+    "correlation_id": {"type": "string"},
+    "integrity": {
+      "type": "object",
+      "required": ["prev_hash", "hash"],
+      "properties": {
+        "prev_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    }
+  }
+}

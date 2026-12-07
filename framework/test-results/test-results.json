@@ -1,0 +1,426 @@
+{
+  "environment": {
+    "run_at_utc": "2026-12-07T22:53:28+00:00",
+    "python": "3.11.6",
+    "platform": "macOS-14.6.1-arm64-arm-64bit",
+    "framework_version": "0.2.0",
+    "git_commit": "1a5f162",
+    "uncommitted_changes": true,
+    "data": "synthetic only; no real patient, employee or institutional data"
+  },
+  "summary": {
+    "tests_run": 48,
+    "passed": 48,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cli_checks_passed": 4,
+    "cli_checks": 4,
+    "by_deliverable": {
+      "A1": {
+        "tests": 22,
+        "passed": 22
+      },
+      "A2": {
+        "tests": 7,
+        "passed": 7
+      },
+      "A3": {
+        "tests": 1,
+        "passed": 1
+      },
+      "B1": {
+        "tests": 5,
+        "passed": 5
+      },
+      "B2": {
+        "tests": 1,
+        "passed": 1
+      },
+      "B3": {
+        "tests": 5,
+        "passed": 5
+      },
+      "C1": {
+        "tests": 3,
+        "passed": 3
+      },
+      "D1": {
+        "tests": 3,
+        "passed": 3
+      },
+      "core": {
+        "tests": 1,
+        "passed": 1
+      }
+    }
+  },
+  "tests": [
+    {
+      "id": "test_deliverables.A1Enforcement.test_ai_agent_bounded_by_user_and_agent_scope",
+      "deliverable": "A1",
+      "outcome": "pass",
+      "seconds": 0.0067,
+      "detail": ""
+    },
+    {
+      "id": "test_deliverables.A1Enforcement.test_data_level_boundary",
+      "deliverable": "A1",
+      "outcome": "pass",
+      "seconds": 0.0007,
+      "detail": ""
+    },
+    {
+      "id": "test_deliverables.A1Enforcement.test_delegated_administration_is_audited",
+      "deliverable": "A1",
+      "outcome": "pass",
+      "seconds": 0.0005,
+      "detail": ""
+    },
+    {
+      "id": "test_deliverables.A1RoleModel.test_agent_without_delegation_rejected_by_validator",
+      "deliverable": "A1",
+      "outcome": "pass",
+      "seconds": 0.0001,
+      "detail": ""
+    },
+    {
+      "id": "test_deliverables.A1RoleModel.test_delegated_admin_limits",
+      "deliverable": "A1",
+      "outcome": "pass",
+      "seconds": 0.0001,
+      "detail": ""
+    },
+    {
+      "id": "test_deliverables.A1RoleModel.test_inheritance_and_explicit_deny",
+      "deliverable": "A1",
+      "outcome": "pass",
+      "seconds": 0.0001,
+      "detail": ""
+    },
+    {
+      "id": "test_deliverables.A1RoleModel.test_inheritance_cycle_rejected",
+      "deliverable": "A1",
+      "outcome": "pass",
+      "seconds": 0.0001,
+      "detail": ""
+    },
+    {
+      "id": "test_deliverables.A1RoleModel.test_invalid_policy_rejected",
+      "deliverable": "A1",
+      "outcome": "pass",
+      "seconds": 0.0001,
+      "detail": ""
+    },
+    {
+      "id": "test_deliverables.A1RoleModel.test_reference_policy_tests_pass",
+      "deliverable": "A1",
+      "outcome": "pass",
+      "seconds": 0.0001,
+      "detail": ""
+    },
+    {
+      "id": "test_deliverables.A2Audit.test_agent_event_requires_delegator",
+      "deliverable": "A2",
+      "outcome": "pass",
+      "seconds": 0.0004,
+      "detail": ""
+    },
+    {
+      "id": "test_deliverables.A2Audit.test_deletion_detected",
+      "deliverable": "A2",
+      "outcome": "pass",
+      "seconds": 0.0007,
+      "detail": ""
+    },
+    {
+      "id": "test_deliverables.A2Audit.test_events_match_schema",
+      "deliverable": "A2",
+      "outcome": "pass",
+      "seconds": 0.0009,
+      "detail": ""
+    },
+    {
+      "id": "test_deliverables.A2Audit.test_hash_chain_detects_tampering",
+      "deliverable": "A2",
+      "outcome": "pass",
+      "seconds": 0.0007,
+      "detail": ""
+    },
+    {
+      "id": "test_deliverables.A2Audit.test_module_coverage",
+      "deliverable": "A2",
+      "outcome": "pass",
+      "seconds": 0.0006,
+      "detail": ""
+    },
+    {
+      "id": "test_deliverables.A3Anomalies.test_rules_detect_injected_cases",
+      "deliverable": "A3",
+      "outcome": "pass",
+      "seconds": 0.015,
+      "detail": ""
+    },
+    {
+      "id": "test_deliverables.B1ReleaseGate.test_artifact_digest_checked_against_file",
+      "deliverable": "B1",
+      "outcome": "pass",
+      "seconds": 0.0015,
+      "detail": ""
+    },
+    {
+      "id": "test_deliverables.B1ReleaseGate.test_complete_manifest_approved",
+      "deliverable": "B1",
+      "outcome": "pass",
+      "seconds": 0.0001,
+      "detail": ""
+    },
+    {
+      "id": "test_deliverables.B1ReleaseGate.test_protected_change_needs_security_approval",
+      "deliverable": "B1",
+      "outcome": "pass",
+      "seconds": 0.0002,
+      "detail": ""
+    },
+    {
+      "id": "test_deliverables.B1ReleaseGate.test_self_approval_and_critical_findings_block",
+      "deliverable": "B1",
+      "outcome": "pass",
+      "seconds": 0.0001,
+      "detail": ""
+    },
+    {
+      "id": "test_deliverables.B2Drift.test_drift_and_reproducibility",
+      "deliverable": "B2",
+      "outcome": "pass",
+      "seconds": 0.0004,
+      "detail": ""
+    },
+    {
+      "id": "test_deliverables.B3GovernedAI.test_ai_change_requires_independent_human_review",
+      "deliverable": "B3",
+      "outcome": "pass",
+      "seconds": 0.0,
+      "detail": ""
+    },
+    {
+      "id": "test_deliverables.B3GovernedAI.test_model_approval_by_data_level",
+      "deliverable": "B3",
+      "outcome": "pass",
+      "seconds": 0.0,
+      "detail": ""
+    },
+    {
+      "id": "test_deliverables.B3GovernedAI.test_non_luhn_number_not_flagged_as_card",
+      "deliverable": "B3",
+      "outcome": "pass",
+      "seconds": 0.0,
+      "detail": ""
+    },
+    {
+      "id": "test_deliverables.B3GovernedAI.test_screen_and_redact",
+      "deliverable": "B3",
+      "outcome": "pass",
+      "seconds": 0.0001,
+      "detail": ""
+    },
+    {
+      "id": "test_deliverables.C1Workflow.test_invalid_definitions_rejected",
+      "deliverable": "C1",
+      "outcome": "pass",
+      "seconds": 0.0008,
+      "detail": ""
+    },
+    {
+      "id": "test_deliverables.C1Workflow.test_routing_sod_document_and_audit",
+      "deliverable": "C1",
+      "outcome": "pass",
+      "seconds": 0.001,
+      "detail": ""
+    },
+    {
+      "id": "test_deliverables.C1Workflow.test_template_validates",
+      "deliverable": "C1",
+      "outcome": "pass",
+      "seconds": 0.0005,
+      "detail": ""
+    },
+    {
+      "id": "test_deliverables.D1Inventory.test_permission_logic_and_dependencies",
+      "deliverable": "D1",
+      "outcome": "pass",
+      "seconds": 0.0013,
+      "detail": ""
+    },
+    {
+      "id": "test_governance.GovernanceTests.test_audit_coverage",
+      "deliverable": "A2",
+      "outcome": "pass",
+      "seconds": 0.0005,
+      "detail": ""
+    },
+    {
+      "id": "test_governance.GovernanceTests.test_cross_dept_denied_even_with_valid_sso",
+      "deliverable": "A1",
+      "outcome": "pass",
+      "seconds": 0.0006,
+      "detail": ""
+    },
+    {
+      "id": "test_governance.GovernanceTests.test_editor_write",
+      "deliverable": "A1",
+      "outcome": "pass",
+      "seconds": 0.0006,
+      "detail": ""
+    },
+    {
+      "id": "test_governance.GovernanceTests.test_inactive_denied",
+      "deliverable": "A1",
+      "outcome": "pass",
+      "seconds": 0.0005,
+      "detail": ""
+    },
+    {
+      "id": "test_governance.GovernanceTests.test_lifecycle_deactivate",
+      "deliverable": "A1",
+      "outcome": "pass",
+      "seconds": 0.0005,
+      "detail": ""
+    },
+    {
+      "id": "test_governance.GovernanceTests.test_lifecycle_no_future_event_application",
+      "deliverable": "A1",
+      "outcome": "pass",
+      "seconds": 0.0006,
+      "detail": ""
+    },
+    {
+      "id": "test_governance.GovernanceTests.test_lifecycle_older_event_cannot_override_newer_status",
+      "deliverable": "A1",
+      "outcome": "pass",
+      "seconds": 0.0005,
+      "detail": ""
+    },
+    {
+      "id": "test_governance.GovernanceTests.test_lifecycle_untrusted_source",
+      "deliverable": "A1",
+      "outcome": "pass",
+      "seconds": 0.0003,
+      "detail": ""
+    },
+    {
+      "id": "test_governance.GovernanceTests.test_merge_plan_keeps_dept_roles_but_no_auto_grants",
+      "deliverable": "D1",
+      "outcome": "pass",
+      "seconds": 0.0004,
+      "detail": ""
+    },
+    {
+      "id": "test_governance.GovernanceTests.test_merge_rejects_ambiguous_missing_identity",
+      "deliverable": "D1",
+      "outcome": "pass",
+      "seconds": 0.0005,
+      "detail": ""
+    },
+    {
+      "id": "test_governance.GovernanceTests.test_missing_record_fail_closed",
+      "deliverable": "A1",
+      "outcome": "pass",
+      "seconds": 0.0005,
+      "detail": ""
+    },
+    {
+      "id": "test_governance.GovernanceTests.test_no_role_denied",
+      "deliverable": "A1",
+      "outcome": "pass",
+      "seconds": 0.0004,
+      "detail": ""
+    },
+    {
+      "id": "test_governance.GovernanceTests.test_operations_route",
+      "deliverable": "core",
+      "outcome": "pass",
+      "seconds": 0.0003,
+      "detail": ""
+    },
+    {
+      "id": "test_governance.GovernanceTests.test_other_tenant_denied",
+      "deliverable": "A1",
+      "outcome": "pass",
+      "seconds": 0.0004,
+      "detail": ""
+    },
+    {
+      "id": "test_governance.GovernanceTests.test_read_authorized",
+      "deliverable": "A1",
+      "outcome": "pass",
+      "seconds": 0.0003,
+      "detail": ""
+    },
+    {
+      "id": "test_governance.GovernanceTests.test_reader_cannot_write",
+      "deliverable": "A1",
+      "outcome": "pass",
+      "seconds": 0.0004,
+      "detail": ""
+    },
+    {
+      "id": "test_governance.GovernanceTests.test_rejected_access_audited",
+      "deliverable": "A2",
+      "outcome": "pass",
+      "seconds": 0.0004,
+      "detail": ""
+    },
+    {
+      "id": "test_governance.GovernanceTests.test_release_requires_approval_and_scan",
+      "deliverable": "B1",
+      "outcome": "pass",
+      "seconds": 0.0003,
+      "detail": ""
+    },
+    {
+      "id": "test_governance.GovernanceTests.test_review_flags_missing_authz",
+      "deliverable": "B3",
+      "outcome": "pass",
+      "seconds": 0.0032,
+      "detail": ""
+    },
+    {
+      "id": "test_governance.GovernanceTests.test_revoked_role",
+      "deliverable": "A1",
+      "outcome": "pass",
+      "seconds": 0.0006,
+      "detail": ""
+    }
+  ],
+  "cli_checks": [
+    {
+      "check": "A1 policy-as-code tests",
+      "command": "crgf policy test",
+      "exit_code": 0,
+      "outcome": "pass",
+      "output": "{\n  \"passed\": 7,\n  \"total\": 7,\n  \"results\": [\n    {\n      \"name\": \"reader may read internal data\",\n      \"expected\": \"allow\",\n      \"got\": \"allow\",\n      \"passed\": true\n    },\n    {\n      \"name\": \"reader may not read restricted data\",\n      \"expected\": \"deny\",\n      \"got\": \"deny\",\n      \"passed\": true\n    },\n    {\n      \"name\": \"editor inherits read\",\n      \"expected\": \"allow\",\n      \"got\": \"allow\",\n      \"passed\": true\n    },\n    {\n      \"name\": \"auditor may not write\",\n      \"expected\": \"deny\",\n      \"got\": \"deny\",\n      \"passed\": true\n    },\n    {\n      \"name\": \"AI agent never exceeds delegating user\",\n      \"expected\": \"deny\",\n      \"got\": \"deny\",\n      \"passed\": true\n    },\n    {\n      \"name\": \"AI agent limited to its own data level\",\n      \"expected\": \"deny\",\n      \"got\": \"deny\",\n      \"passed\": true\n    },\n    {\n      \"name\": \"AI agent may read low-level data for a reader\",\n      \"expected\": \"allow\",\n      \"got\": \"allow\",\n      \"passed\": true\n    }\n  ]\n}"
+    },
+    {
+      "check": "A1 policy validation",
+      "command": "crgf policy validate",
+      "exit_code": 0,
+      "outcome": "pass",
+      "output": "{\n  \"valid\": true,\n  \"policy\": \"crgf-reference@2027.1\",\n  \"roles\": 10\n}"
+    },
+    {
+      "check": "B1 release gate on the example manifest",
+      "command": "crgf gate examples/release-manifest.json",
+      "exit_code": 0,
+      "outcome": "pass",
+      "output": "{\n  \"release\": \"1.4.0\",\n  \"approved\": true,\n  \"failures\": [],\n  \"checks\": {\n    \"gate:unit_tests\": true,\n    \"gate:authorization_negative_tests\": true,\n    \"gate:static_analysis\": true,\n    \"gate:dependency_scan\": true,\n    \"gate:secret_scan\": true,\n    \"sbom\": true,\n    \"artifact_digest\": true,\n    \"artifact_signed\": true,\n    \"change_record\": true,\n    \"release_approval\": true,\n    \"protected_paths_changed\": [\n      \"src/crgf/policies/reference-policy.json\"\n    ],\n    \"ai_human_review\": true\n  }\n}"
+    },
+    {
+      "check": "C1 workflow template validation (document-approval)",
+      "command": "crgf workflow",
+      "exit_code": 0,
+      "outcome": "pass",
+      "output": "{\n  \"valid\": true,\n  \"errors\": []\n}"
+    }
+  ]
+}

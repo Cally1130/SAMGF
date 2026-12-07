@@ -1,0 +1,204 @@
+CRGF test results
+=================
+run_at_utc: 2026-12-07T22:53:28+00:00
+python: 3.11.6
+platform: macOS-14.6.1-arm64-arm-64bit
+framework_version: 0.2.0
+git_commit: 1a5f162
+uncommitted_changes: True
+data: synthetic only; no real patient, employee or institutional data
+
+Summary
+-------
+{
+  "tests_run": 48,
+  "passed": 48,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 0,
+  "cli_checks_passed": 4,
+  "cli_checks": 4,
+  "by_deliverable": {
+    "A1": {
+      "tests": 22,
+      "passed": 22
+    },
+    "A2": {
+      "tests": 7,
+      "passed": 7
+    },
+    "A3": {
+      "tests": 1,
+      "passed": 1
+    },
+    "B1": {
+      "tests": 5,
+      "passed": 5
+    },
+    "B2": {
+      "tests": 1,
+      "passed": 1
+    },
+    "B3": {
+      "tests": 5,
+      "passed": 5
+    },
+    "C1": {
+      "tests": 3,
+      "passed": 3
+    },
+    "D1": {
+      "tests": 3,
+      "passed": 3
+    },
+    "core": {
+      "tests": 1,
+      "passed": 1
+    }
+  }
+}
+
+Unit tests (verbose log)
+------------------------
+test_ai_agent_bounded_by_user_and_agent_scope (test_deliverables.A1Enforcement.test_ai_agent_bounded_by_user_and_agent_scope) ... ok
+test_data_level_boundary (test_deliverables.A1Enforcement.test_data_level_boundary) ... ok
+test_delegated_administration_is_audited (test_deliverables.A1Enforcement.test_delegated_administration_is_audited) ... ok
+test_agent_without_delegation_rejected_by_validator (test_deliverables.A1RoleModel.test_agent_without_delegation_rejected_by_validator) ... ok
+test_delegated_admin_limits (test_deliverables.A1RoleModel.test_delegated_admin_limits) ... ok
+test_inheritance_and_explicit_deny (test_deliverables.A1RoleModel.test_inheritance_and_explicit_deny) ... ok
+test_inheritance_cycle_rejected (test_deliverables.A1RoleModel.test_inheritance_cycle_rejected) ... ok
+test_invalid_policy_rejected (test_deliverables.A1RoleModel.test_invalid_policy_rejected) ... ok
+test_reference_policy_tests_pass (test_deliverables.A1RoleModel.test_reference_policy_tests_pass) ... ok
+test_agent_event_requires_delegator (test_deliverables.A2Audit.test_agent_event_requires_delegator) ... ok
+test_deletion_detected (test_deliverables.A2Audit.test_deletion_detected) ... ok
+test_events_match_schema (test_deliverables.A2Audit.test_events_match_schema) ... ok
+test_hash_chain_detects_tampering (test_deliverables.A2Audit.test_hash_chain_detects_tampering) ... ok
+test_module_coverage (test_deliverables.A2Audit.test_module_coverage) ... ok
+test_rules_detect_injected_cases (test_deliverables.A3Anomalies.test_rules_detect_injected_cases) ... ok
+test_artifact_digest_checked_against_file (test_deliverables.B1ReleaseGate.test_artifact_digest_checked_against_file) ... ok
+test_complete_manifest_approved (test_deliverables.B1ReleaseGate.test_complete_manifest_approved) ... ok
+test_protected_change_needs_security_approval (test_deliverables.B1ReleaseGate.test_protected_change_needs_security_approval) ... ok
+test_self_approval_and_critical_findings_block (test_deliverables.B1ReleaseGate.test_self_approval_and_critical_findings_block) ... ok
+test_drift_and_reproducibility (test_deliverables.B2Drift.test_drift_and_reproducibility) ... ok
+test_ai_change_requires_independent_human_review (test_deliverables.B3GovernedAI.test_ai_change_requires_independent_human_review) ... ok
+test_model_approval_by_data_level (test_deliverables.B3GovernedAI.test_model_approval_by_data_level) ... ok
+test_non_luhn_number_not_flagged_as_card (test_deliverables.B3GovernedAI.test_non_luhn_number_not_flagged_as_card) ... ok
+test_screen_and_redact (test_deliverables.B3GovernedAI.test_screen_and_redact) ... ok
+test_invalid_definitions_rejected (test_deliverables.C1Workflow.test_invalid_definitions_rejected) ... ok
+test_routing_sod_document_and_audit (test_deliverables.C1Workflow.test_routing_sod_document_and_audit) ... ok
+test_template_validates (test_deliverables.C1Workflow.test_template_validates) ... ok
+test_permission_logic_and_dependencies (test_deliverables.D1Inventory.test_permission_logic_and_dependencies) ... ok
+test_audit_coverage (test_governance.GovernanceTests.test_audit_coverage) ... ok
+test_cross_dept_denied_even_with_valid_sso (test_governance.GovernanceTests.test_cross_dept_denied_even_with_valid_sso) ... ok
+test_editor_write (test_governance.GovernanceTests.test_editor_write) ... ok
+test_inactive_denied (test_governance.GovernanceTests.test_inactive_denied) ... ok
+test_lifecycle_deactivate (test_governance.GovernanceTests.test_lifecycle_deactivate) ... ok
+test_lifecycle_no_future_event_application (test_governance.GovernanceTests.test_lifecycle_no_future_event_application) ... ok
+test_lifecycle_older_event_cannot_override_newer_status (test_governance.GovernanceTests.test_lifecycle_older_event_cannot_override_newer_status) ... ok
+test_lifecycle_untrusted_source (test_governance.GovernanceTests.test_lifecycle_untrusted_source) ... ok
+test_merge_plan_keeps_dept_roles_but_no_auto_grants (test_governance.GovernanceTests.test_merge_plan_keeps_dept_roles_but_no_auto_grants) ... ok
+test_merge_rejects_ambiguous_missing_identity (test_governance.GovernanceTests.test_merge_rejects_ambiguous_missing_identity) ... ok
+test_missing_record_fail_closed (test_governance.GovernanceTests.test_missing_record_fail_closed) ... ok
+test_no_role_denied (test_governance.GovernanceTests.test_no_role_denied) ... ok
+test_operations_route (test_governance.GovernanceTests.test_operations_route) ... ok
+test_other_tenant_denied (test_governance.GovernanceTests.test_other_tenant_denied) ... ok
+test_read_authorized (test_governance.GovernanceTests.test_read_authorized) ... ok
+test_reader_cannot_write (test_governance.GovernanceTests.test_reader_cannot_write) ... ok
+test_rejected_access_audited (test_governance.GovernanceTests.test_rejected_access_audited) ... ok
+test_release_requires_approval_and_scan (test_governance.GovernanceTests.test_release_requires_approval_and_scan) ... ok
+test_review_flags_missing_authz (test_governance.GovernanceTests.test_review_flags_missing_authz) ... ok
+test_revoked_role (test_governance.GovernanceTests.test_revoked_role) ... ok
+
+----------------------------------------------------------------------
+Ran 48 tests in 0.045s
+
+OK
+
+CLI deliverable checks
+----------------------
+[PASS] A1 policy-as-code tests: crgf policy test (exit 0)
+{
+  "passed": 7,
+  "total": 7,
+  "results": [
+    {
+      "name": "reader may read internal data",
+      "expected": "allow",
+      "got": "allow",
+      "passed": true
+    },
+    {
+      "name": "reader may not read restricted data",
+      "expected": "deny",
+      "got": "deny",
+      "passed": true
+    },
+    {
+      "name": "editor inherits read",
+      "expected": "allow",
+      "got": "allow",
+      "passed": true
+    },
+    {
+      "name": "auditor may not write",
+      "expected": "deny",
+      "got": "deny",
+      "passed": true
+    },
+    {
+      "name": "AI agent never exceeds delegating user",
+      "expected": "deny",
+      "got": "deny",
+      "passed": true
+    },
+    {
+      "name": "AI agent limited to its own data level",
+      "expected": "deny",
+      "got": "deny",
+      "passed": true
+    },
+    {
+      "name": "AI agent may read low-level data for a reader",
+      "expected": "allow",
+      "got": "allow",
+      "passed": true
+    }
+  ]
+}
+
+[PASS] A1 policy validation: crgf policy validate (exit 0)
+{
+  "valid": true,
+  "policy": "crgf-reference@2027.1",
+  "roles": 10
+}
+
+[PASS] B1 release gate on the example manifest: crgf gate examples/release-manifest.json (exit 0)
+{
+  "release": "1.4.0",
+  "approved": true,
+  "failures": [],
+  "checks": {
+    "gate:unit_tests": true,
+    "gate:authorization_negative_tests": true,
+    "gate:static_analysis": true,
+    "gate:dependency_scan": true,
+    "gate:secret_scan": true,
+    "sbom": true,
+    "artifact_digest": true,
+    "artifact_signed": true,
+    "change_record": true,
+    "release_approval": true,
+    "protected_paths_changed": [
+      "src/crgf/policies/reference-policy.json"
+    ],
+    "ai_human_review": true
+  }
+}
+
+[PASS] C1 workflow template validation (document-approval): crgf workflow (exit 0)
+{
+  "valid": true,
+  "errors": []
+}
+

@@ -1,0 +1,107 @@
+# Deliverable B1: Governance-Aware CI/CD Template (GitHub Actions).
+#
+# Copy into .github/workflows/ of an institutional application and adjust the
+# marked lines. Each job produces evidence; the final "release-gate" job writes
+# a release manifest and runs `crgf gate`, which fails closed (see src/crgf/release.py).
+#
+# Security gates: unit + negative authorization tests, static analysis,
+# dependency scanning, secret scanning, SBOM, signed build artifact.
+# Compliance checkpoints: change record (ticket id) in the PR title, required
+# approvals through a protected GitHub Environment, and a security approval when
+# access-control or audit paths change (enforced by the gate from changed files).
+#
+# Tool versions are examples. Pin them to versions your institution has approved.
+
+name: governed-release
+on:
+  pull_request:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: python -m pip install -e . pytest
+      # ADJUST: your test command. Negative authorization tests must be part of the suite.
+      - run: python -m pytest -q --junitxml=evidence/tests.xml
+      - uses: actions/upload-artifact@v4
+        with: {name: evidence-tests, path: evidence/}
+
+  static-analysis:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: python -m pip install bandit
+      - run: mkdir -p evidence && bandit -r src -f json -o evidence/sast.json --severity-level high
+      - uses: actions/upload-artifact@v4
+        with: {name: evidence-sast, path: evidence/}
+
+  dependency-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: python -m pip install pip-audit
+      - run: mkdir -p evidence && pip-audit -f json -o evidence/deps.json
+      - uses: actions/upload-artifact@v4
+        with: {name: evidence-deps, path: evidence/}
+
+  secret-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  build-sbom-sign:
+    needs: [tests, static-analysis, dependency-scan, secret-scan]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write   # keyless signing
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: python -m pip install build cyclonedx-bom
+      - run: python -m build --wheel --outdir dist/
+      - run: cyclonedx-py environment -o dist/sbom.cdx.json
+      - uses: sigstore/cosign-installer@v3
+      - run: |
+          for f in dist/*.whl; do
+            cosign sign-blob --yes --bundle "$f.sigstore.json" "$f"
+            sha256sum "$f" | cut -d' ' -f1 > "$f.sha256"
+          done
+      - uses: actions/upload-artifact@v4
+        with: {name: dist, path: dist/}
+
+  release-gate:
+    needs: [build-sbom-sign]
+    runs-on: ubuntu-latest
+    # Required reviewers are configured on this protected environment (Settings > Environments).
+    # The release manager and, for protected paths, the security officer approve here.
+    environment: production-release
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/download-artifact@v4
+      - run: python -m pip install central-role-governance-framework  # ADJUST: install source
+      # ADJUST: build the manifest from your evidence files and your approval records.
+      # scripts/build_manifest.py is institution-specific; it must read real results,
+      # never hard-code "pass".
+      - run: python scripts/build_manifest.py --evidence . --out release-manifest.json
+      - run: crgf gate release-manifest.json --artifact dist/*.whl
