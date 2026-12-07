@@ -1,0 +1,7 @@
+{
+  "unit_tests": true,
+  "authorization_negative_tests": true,
+  "static_analysis": true,
+  "security_scan": true,
+  "human_approval": true
+}
