@@ -1,8 +1,8 @@
-# Central Role Governance Framework (CRGF)
+# Secure AI-Assisted Modernization and Governance Framework (SAMGF)
 
-A **portable, independent reference framework** for institutional Central Role Management (CRM): stable identity, hierarchical organization/department memberships, backend authorization, account lifecycle synchronization, legacy account consolidation, audit traceability, and controlled releases.
+A **portable, independent reference framework** for secure, AI-assisted digital modernization and governance of the institutional software used by healthcare and public-serving organizations. It covers role and access governance with audit traceability (A1-A3), governance-aware release automation and governed AI-assisted development (B1-B3), governed workflow automation (C1) and legacy modernization (D1), with the aim of strengthening software reliability, institutional security, lifecycle automation and workforce efficiency.
 
-**Research demonstration, not production IAM software.** CRGF is newly authored, uses synthetic data, and contains **no code, infrastructure connections, credentials, internal documents, employee information or source models from any institution**. CRM here means **Central Role Management**.
+**Research demonstration, not production software.** SAMGF is newly authored, uses synthetic data, and contains **no code, infrastructure connections, credentials, internal documents, employee information or source models from any institution**. Its role and permission layer (A1) is a central role management model: stable identity, organization and department memberships, backend authorization and account lifecycle synchronization.
 
 ## Quick start (Python 3.10+, no third-party runtime packages)
 
@@ -12,12 +12,15 @@ From this `framework/` folder:
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e .
-crgf demo
-crgf scan examples/vulnerable_endpoint.py
+samgf demo
+samgf scan examples/vulnerable_endpoint.py
 python -m unittest discover -s tests -v
-crgf policy test                       # A1 policy-as-code tests
-crgf gate examples/release-manifest.json   # B1 release gate
-crgf workflow                          # C1 template validation
+samgf policy test                       # A1 policy-as-code tests
+samgf gate examples/release-manifest.json   # B1 release gate
+samgf workflow                          # C1 template validation
+samgf ai-review examples/vulnerable_endpoint.py --change CHG-2041   # B3 governed AI review (no AI service by default)
+samgf ai-refactor examples/vulnerable_endpoint.py --change CHG-2041 # B3 AI-proposed refactoring; prints the diff only
+samgf triage examples/operations.log     # operations: redacted, severity-ordered incident summaries
 python scripts/record_test_results.py  # record the test run in test-results/ (see docs/TEST_EVIDENCE.md)
 ```
 
@@ -53,7 +56,7 @@ An organization's adapters map its real IAM/SSO and policy terminology to neutra
 | A3 | Access Anomaly Rules Pack | `anomaly.py` |
 | B1 | Governance-Aware CI/CD Templates | `templates/ci/governed-release.github-actions.yml`, `release.py` |
 | B2 | Release Traceability and Drift Monitoring | `drift.py` |
-| B3 | Guidelines for Governed AI-Assisted Development | [guidelines](docs/B3_GOVERNED_AI_DEVELOPMENT.md), `aigov.py` |
+| B3 | Guidelines for Governed AI-Assisted Development | [guidelines](docs/B3_GOVERNED_AI_DEVELOPMENT.md), `aigov.py`, `aireview.py` |
 | C1 | Governed Workflow Templates | `workflow.py`, `workflows/document-approval.json` |
 | D1 | Legacy Modernization Playbook | [playbook](docs/D1_LEGACY_MODERNIZATION_PLAYBOOK.md), `inventory.py`, `migration.py` |
 
@@ -62,23 +65,24 @@ deliverables, with the recorded run: [docs/TEST_EVIDENCE.md](docs/TEST_EVIDENCE.
 
 ## What is runnable
 
-- `src/crgf/models.py`: portable identity/access contracts
-- `src/crgf/policy.py`: role and department-scoped decision engine
-- `src/crgf/service.py`: guarded record access and DTO allowlisting
-- `src/crgf/storage.py`: reference persistence in SQLite
-- `src/crgf/migration.py`: duplicate account merge preflight
-- `src/crgf/lifecycle.py`: trusted and idempotent identity status updates
-- `src/crgf/audit.py`: A2 audit events, hash chain, schema validation, module coverage
-- `src/crgf/rolemodel.py`: A1 policy loading, validation and policy tests
-- `src/crgf/anomaly.py`: A3 anomaly rules and evaluation
-- `src/crgf/drift.py`: B2 release ledger, drift detection, reproducibility check
-- `src/crgf/aigov.py`: B3 prompt screening, model approval by data level, AI review rule
-- `src/crgf/workflow.py`: C1 workflow validation and engine
-- `src/crgf/inventory.py`: D1 permission-logic and dependency inventories
-- `src/crgf/adapters.py`: institution-independent adapter interfaces
-- `src/crgf/analysis.py`: offline code review rule (auth vs authorization)
-- `src/crgf/release.py`: release-evidence checks
-- `src/crgf/ops.py`: deterministic incident triage
+- `src/samgf/models.py`: portable identity/access contracts
+- `src/samgf/policy.py`: role and department-scoped decision engine
+- `src/samgf/service.py`: guarded record access with field-level minimum disclosure; governed, audited provisioning entry points; bootstrap-only setup methods
+- `src/samgf/storage.py`: reference persistence in SQLite
+- `src/samgf/migration.py`: duplicate-account merge plan and the approved `MergeExecutor` (conflict reconciliation, all-or-nothing batches, rollback, post-migration validation)
+- `src/samgf/lifecycle.py`: trusted and idempotent identity status updates
+- `src/samgf/audit.py`: A2 audit events, hash chain, schema validation, module coverage
+- `src/samgf/rolemodel.py`: A1 policy loading, validation and policy tests
+- `src/samgf/anomaly.py`: A3 anomaly rules and evaluation
+- `src/samgf/drift.py`: B2 release ledger, drift detection, reproducibility check
+- `src/samgf/aigov.py`: B3 prompt screening, model approval by data level, AI review rule
+- `src/samgf/aireview.py`: B3 governed AI code review and AI-proposed refactoring (held for a person to accept), offline and local-model connectors, AI usage for the release gate, refactoring measures (`refactoring_metrics`, target 13)
+- `src/samgf/workflow.py`: C1 workflow validation and engine, and a status report of where each request is and whom it waits on
+- `src/samgf/inventory.py`: D1 permission-logic and dependency inventories, and the known vulnerability backlog from a dependency-scan report
+- `src/samgf/adapters.py`: institution-independent adapter interfaces
+- `src/samgf/analysis.py`: offline code review rule (auth vs authorization)
+- `src/samgf/release.py`: release-evidence checks
+- `src/samgf/ops.py`: operations triage: redacted, shortened, severity-ordered incident summaries routed to an owning queue, each left for human review (supporting module)
 - `templates/ci/governed-release.github-actions.yml`: B1 pipeline template for adopting applications
 
 ## Adapting to a different institution
@@ -97,7 +101,7 @@ deliverables, with the recorded run: [docs/TEST_EVIDENCE.md](docs/TEST_EVIDENCE.
 
 ## Governance and limitations
 
-- This does **not** implement CodeBERT, a hosted LLM, SmartMLOps Studio, an AI-based low-code builder, or multi-agent AOI.
+- This does **not** implement CodeBERT, an AI model of its own, SmartMLOps Studio, an AI-based low-code builder, or multi-agent AOI. The governed AI review path connects to a model an organization has approved; by default it uses a deterministic offline reviewer that contains no AI.
 - The code analyzer is a deterministic teaching heuristic, **not a vulnerability detector capable of proving security**.
 - SQLite audit records are mutable by a database administrator. The A2 hash chain makes modification **detectable** (`verify_chain`), but this is **not tamper-proof or compliant audit storage**.
 - No HTTP authentication, verified SSO token middleware, identity proofing, replay protection, concurrency control, or commercial scanner integration is included. Delegated administration is limited to the roles each policy lists in `may_grant`.

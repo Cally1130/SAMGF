@@ -3,7 +3,7 @@
   "ticket": "CHG-2041",
   "author": "developer-a",
   "ai_assisted": true,
-  "changed_files": ["src/app/reports.py", "src/crgf/policies/reference-policy.json"],
+  "changed_files": ["src/app/reports.py", "src/samgf/policies/reference-policy.json"],
   "gates": {
     "unit_tests": "pass",
     "authorization_negative_tests": "pass",

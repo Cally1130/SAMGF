@@ -19,17 +19,17 @@ from importlib import resources
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from crgf import __version__
-from crgf.anomaly import memberships_from_db, run_rules
-from crgf.audit import AuditTrail
-from crgf.drift import ReleaseLedger, config_hash
-from crgf.inventory import dependency_footprint, scan_permission_logic
-from crgf.lifecycle import AccountLifecycle
-from crgf.models import IdentityChange, Principal
-from crgf.release import evaluate_release
-from crgf.service import GovernanceService
-from crgf.storage import Database
-from crgf.workflow import WorkflowEngine
+from samgf import __version__
+from samgf.anomaly import memberships_from_db, run_rules
+from samgf.audit import AuditTrail
+from samgf.drift import ReleaseLedger, config_hash
+from samgf.inventory import dependency_footprint, scan_permission_logic, vulnerability_backlog
+from samgf.lifecycle import AccountLifecycle
+from samgf.models import IdentityChange, Principal
+from samgf.release import evaluate_release
+from samgf.service import GovernanceService
+from samgf.storage import Database
+from samgf.workflow import WorkflowEngine
 
 from .workflows import load_showcase_workflow
 
@@ -200,7 +200,7 @@ def target_3_manual_deployment_steps(rng):
     manual_before = len(BASELINE_DEPLOY_STEPS)
     automated = [s for s, by_template in BASELINE_DEPLOY_STEPS if by_template]
     # Demonstrate that the gate evaluates the evidence the template produces, and blocks when a step is skipped.
-    manifest = json.loads(resources.files("crgf_showcase").joinpath("data/release-manifest.json")
+    manifest = json.loads(resources.files("samgf_showcase").joinpath("data/release-manifest.json")
                           .read_text(encoding="utf-8"))
     gate_ok = gate_blocked = None
     if manifest:
@@ -354,9 +354,10 @@ def target_7_approval_time(rng):
         t += timedelta(hours=rng.uniform(1, 8) + decision[1])
         engine.act(inst, Principal("app", True), at=t.isoformat())
         after_hours.append(engine.cycle_time_hours(inst))
+    visibility = engine.visibility_report(as_of=t.isoformat())
     db.close()
     b, a = sum(before_hours) / len(before_hours), sum(after_hours) / len(after_hours)
-    return {
+    return visibility, {
         "id": 7, "target": "10-20% decrease in approval workflow processing time", "low": 10, "high": 20,
         "deliverables": ["C1"], "unit": "mean hours from request to final approval",
         "baseline": round(b, 1), "after": round(a, 1), "change_pct": _pct_reduction(b, a),
@@ -385,10 +386,178 @@ def target_8_legacy_dependencies(rng):
         "id": 8, "target": "20-30% reduction in legacy dependency footprint in critical systems", "low": 20,
         "high": 30, "deliverables": ["D1"], "unit": "legacy or unsupported dependencies",
         "baseline": before, "after": after, "change_pct": _pct_reduction(before, after),
-        "assumptions": [f"Each of the {len(APPS)} synthetic applications starts with the same 4 legacy dependencies.",
-                        f"The {PILOT} pilot applications are modernized with the D1 playbook."],
+        "assumptions": [f"Each of the clinic's {len(APPS)} applications starts with the same 4 legacy dependencies "
+                        "(for example an unsupported practice-management connector and an old claims-file library).",
+                        f"The {PILOT} pilot applications (scheduling, billing and claims) are modernized with the "
+                        "D1 playbook."],
         "mechanism": "The D1 dependency inventory counted legacy and below-supported versions against a "
                      "lifecycle catalog before and after modernization.",
+    }
+
+
+# ---------------------------------------------------------------- target 10 (D1, B1 evidence)
+LEGACY_DEPS = [("legacy-pms-connector", "1.2"), ("xmlparse", "0.9"), ("dbdriver", "4.1"), ("claims-edi-v1", "2.0")]
+MODERN_DEPS = [("web", "4.2"), ("dbdriver", "5.3")]
+
+
+def target_10_vulnerability_backlog(rng):
+    """Exh. 7 (Years 1-2, Legacy Modernization): "measurable decrease in known vulnerability backlog"."""
+    advisories = {}
+    for name, version in LEGACY_DEPS + MODERN_DEPS:
+        n = rng.randint(1, 4) if (name, version) in LEGACY_DEPS else (1 if rng.random() < 0.5 else 0)
+        advisories[(name, version)] = [
+            {"id": f"SYN-{name.upper()}-{version}-{k + 1}", "fix_versions": ["9.9"] if rng.random() < 0.7 else []}
+            for k in range(n)]
+
+    def scan(deps):  # a synthetic report in the pip-audit JSON shape the B1 template produces
+        return {"dependencies": [{"name": n, "version": v, "vulns": advisories[(n, v)]} for n, v in deps]}
+
+    before = [vulnerability_backlog(scan(LEGACY_DEPS)) for _ in APPS]
+    after = [vulnerability_backlog(scan(MODERN_DEPS if i < PILOT else LEGACY_DEPS)) for i, _ in enumerate(APPS)]
+    b, a = sum(x["open"] for x in before), sum(x["open"] for x in after)
+    return {
+        "id": 10, "target": "Measurable decrease in known vulnerability backlog", "low": None, "high": None,
+        "directional": True, "deliverables": ["D1", "B1"], "unit": "known unresolved vulnerabilities in dependencies",
+        "baseline": b, "after": a, "change_pct": _pct_reduction(b, a),
+        "assumptions": ["Exhibit 7 sets no number for this metric (\"measurable decrease\"), so the result is "
+                        "reported as a decrease, not against a range.",
+                        "Synthetic advisories: each legacy dependency version has 1-4 known vulnerabilities (70% with a "
+                        "fixed version available); each modern version has 0-1.",
+                        f"The {PILOT} pilot applications replace their legacy dependencies under the D1 playbook "
+                        "(the same change as target 8); the other 6 keep theirs."],
+        "mechanism": f"vulnerability_backlog read one dependency-scan report per application (pip-audit JSON format, "
+                     f"as the B1 pipeline template produces): {b} open before and {a} after; "
+                     f"{sum(x['fixable'] for x in after)} of those remaining have a fix available.",
+    }
+
+
+# ---------------------------------------------------------------- targets 11-12 (C1)
+EMAIL_HANDOFFS = 3   # baseline: requester -> office manager -> clinic director -> back to the requester, by e-mail
+
+
+def targets_11_12_workflow_visibility(visibility):
+    """Exh. 7 (Years 1-2, Workforce Efficiency): "improved workflow visibility and reduced manual coordination
+    among departments". Uses the C1 visibility report from the target 7 run."""
+    n = visibility["instances"]
+    manual_after = visibility["manual_handoffs"] / n
+    routed = visibility["routed_handoffs"] / n
+    common = ["Exhibit 7 sets no number for these metrics, so results are reported as an improvement, not against "
+              "a range.", "Same 120 purchase requests as target 7, sent from all 8 departments to Clinic "
+              "Administration."]
+    return [{
+        "id": 11, "target": "Improved workflow visibility", "low": None, "high": None, "directional": True,
+        "higher_is_better": True, "deliverables": ["C1"],
+        "unit": "% of requests whose step, waiting party and waiting time can be looked up",
+        "baseline": 0, "after": round(visibility["share_visible_pct"]), "change_pct": None,
+        "change_text": f"0% to {visibility['share_visible_pct']:.0f}% of requests",
+        "assumptions": common + ["Baseline: requests travel by e-mail, so where a request is can be found only by "
+                                 "asking the people involved (0%)."],
+        "mechanism": f"The C1 visibility report listed all {n} requests with their current step, the role each open "
+                     "request waits on and for how long; this is the data an operational dashboard shows.",
+    }, {
+        "id": 12, "target": "Reduced manual coordination among departments", "low": None, "high": None,
+        "directional": True, "deliverables": ["C1"], "unit": "manual hand-offs per request",
+        "baseline": float(EMAIL_HANDOFFS), "after": round(manual_after, 1),
+        "change_pct": _pct_reduction(EMAIL_HANDOFFS, manual_after),
+        "assumptions": common + [f"Baseline: each of the {EMAIL_HANDOFFS} hand-offs (to the office manager, to the "
+                                 "clinic director, back to the requester) is a person forwarding an e-mail.",
+                                 "Status questions between departments are not counted in either case."],
+        "mechanism": f"The C1 engine routed {routed:.1f} hand-offs per request on average (fewer when small requests "
+                     "skip review) and none needed a person to forward the request.",
+    }]
+
+
+# ---------------------------------------------------------------- target 13 (B3)
+# Synthetic endpoints in the two pilot applications. Each checks that the user is signed in but not that the user
+# belongs to the department that owns the record: the pattern the review rule flags.
+T13_ENDPOINTS = [("front-desk", "appointment-scheduling", n) for n in
+                 ("reschedule", "cancel", "confirm", "waitlist")] + \
+                [("billing", "billing-and-claims", n) for n in ("statement", "claim_status", "payment_plan", "refund")]
+T13_MISTAKE = "billing-and-claims/refund.py"      # the simulated model adds a hard-coded credential here
+T13_REJECTED = "appointment-scheduling/waitlist.py"   # the developer rejects this proposal (endpoint being retired)
+
+
+def _t13_code(app, name):
+    return (f"def {name}(request, record_id):\n"
+            "    if request.user.is_authenticated:\n"
+            f"        record = load_record(\"{app}\", record_id)   # placeholder records only\n"
+            f"        return {name}_view(record)\n")
+
+
+class _SimulatedModel:
+    """Stands in for an approved model in the showcase. Proposes the offline rule reviewer's fix, and for one file
+    also adds a hard-coded credential, the kind of model mistake the governed path must stop. Contains no AI."""
+    name = "simulated-local-model"
+
+    def __init__(self):
+        from samgf.aireview import OfflineRuleReviewer
+        self.base = OfflineRuleReviewer()
+
+    def review(self, files):
+        return self.base.review(files)
+
+    def refactor(self, files, instruction=""):
+        out = self.base.refactor(files, instruction)
+        return {p: (t + '    password = "synthetic-not-a-real-password"\n' if p.endswith(T13_MISTAKE) else t)
+                for p, t in out.items()}
+
+
+def target_13_governed_ai_refactoring():
+    """Exh. 7 (Years 1-2, Automated Lifecycle Management) milestone: "embed LLM-assisted refactoring tools across
+    selected production-facing development workflows". Exhibit 7 sets no metric; measured by samgf.aireview."""
+    from samgf.aigov import ApprovedModel, ModelRegistry
+    from samgf.aireview import GovernedAIReview, RefactorRequest, refactoring_metrics
+
+    db = Database()
+    s = GovernanceService(db, module="ai-review")
+    devs = {"front-desk": "front-desk-developer-a", "billing": "billing-developer-a"}
+    for dept, dev in devs.items():
+        s.create_or_update_person(dev)
+        s.assign_role(dev, ORG, dept, "developer")
+    gw = GovernedAIReview(s.policy, s.audit, ModelRegistry([ApprovedModel(_SimulatedModel.name, 2, "local")]),
+                          [_SimulatedModel()])
+    before, after, changes = {}, {}, []
+    for i, (dept, app, name) in enumerate(T13_ENDPOINTS):
+        path, change = f"{app}/{name}.py", f"CHG-{4100 + i}"
+        before[path] = after[path] = _t13_code(app, name)
+        changes.append(change)
+        dev = Principal(devs[dept], True)
+        out = gw.propose_refactor(dev, RefactorRequest(change, ORG, dept, 2, {path: before[path]},
+                                                       _SimulatedModel.name))
+        if out["status"] == "pending_human_decision":
+            decided = gw.decide(out["proposal_id"], dev, accept=path != T13_REJECTED)
+            after.update(decided["files"])      # the developer applies the accepted text
+    m = refactoring_metrics(s.audit, changes, before, after)
+    chain = s.audit.verify_chain()["intact"]
+    db.close()
+    n = len(changes)
+    return {
+        "id": 13, "target": "Governed AI-assisted refactoring (milestone: embed LLM-assisted refactoring tools)",
+        "low": None, "high": None, "directional": True, "higher_is_better": True, "deliverables": ["B3", "A2", "B1"],
+        "unit": "% of AI-assisted code changes that went through the governed path and were decided by a person",
+        "baseline": 0, "after": round(m["governance_coverage_pct"]), "change_pct": None,
+        "change_text": f"0% to {m['governance_coverage_pct']:.0f}% of AI-assisted changes",
+        "effect": {"findings_before": m["findings_before"], "findings_after": m["findings_after"],
+                   "findings_fixed": m["findings_fixed"]},
+        "proposals": {k: m[k] for k in ("proposals_held", "accepted", "rejected", "refused_by_path",
+                                        "refusal_reasons", "acceptance_rate_pct")},
+        "assumptions": ["Exhibit 7 names this Years 1-2 milestone but sets no metric for it, so the result is "
+                        "reported as a change, not against a range.",
+                        f"Baseline: developers in the {PILOT} pilot departments use AI coding tools on their own, with "
+                        f"no screening, audit record or recorded human decision, so none of the {n} AI-assisted "
+                        "changes is governed (0%).",
+                        f"{n} synthetic endpoints in the {PILOT} pilot applications check sign-in but not the "
+                        "department of the record; each is one AI-assisted change.",
+                        "The model is simulated (no AI): it proposes the review rule's fix, and in one file also adds "
+                        "a hard-coded credential. The developer rejects one proposal because the endpoint is being "
+                        "retired."],
+        "mechanism": f"refactoring_metrics read the audit trail: {m['governed_changes']} of {n} AI-assisted changes "
+                     f"went through the governed path ({m['proposals_held']} proposals held for a person, "
+                     f"{m['accepted']} accepted, {m['rejected']} rejected; {m['refused_by_path']} refused because the "
+                     f"proposal contained a credential). Effect: security findings of the review rule fell from "
+                     f"{m['findings_before']} to {m['findings_after']} ({m['findings_fixed']} fixed by accepted "
+                     "proposals); " + ("the hash chain verified intact." if chain else
+                                       "the hash chain FAILED verification."),
     }
 
 
@@ -434,6 +603,98 @@ def target_9_audit_coverage(rng):
     }
 
 
+# ---------------------------------------------------------------- B3 demonstration (no numeric target)
+
+# A synthetic change to the clinic's scheduling application. The fixture holds placeholder contact details
+# and a fake key so the screening has something to find; none of it is real.
+B3_CHANGE = "CHG-3107"
+B3_DEVELOPER = "front-desk-developer-a"
+B3_CODE = (
+    "def send_reminder(request, appointment_id):\n"
+    "    if request.user.is_authenticated:\n"
+    "        appointment = load_appointment(appointment_id)   # e.g. patient-0001, a placeholder\n"
+    "        # test fixture: front desk contact frontdesk@example.invalid, 555-555-0100\n"
+    "        api_key = \"synthetic-reminder-key-000\"\n"
+    "        return queue_reminder(appointment, api_key)\n"
+)
+
+
+def demo_b3_governed_ai_review() -> dict:
+    from samgf.aigov import ApprovedModel, ModelRegistry
+    from samgf.aireview import (GovernedAIReview, OfflineRuleReviewer, RefactorRequest, ReviewRequest,
+                               ai_usage_for_change)
+
+    db = Database()
+    s = GovernanceService(db, module="appointment-scheduling")
+    for p, role in ((B3_DEVELOPER, "developer"), ("front-desk-staff-01", "reader")):
+        s.create_or_update_person(p)
+        s.assign_role(p, ORG, "front-desk", role)
+    registry = ModelRegistry([ApprovedModel("offline-rule-reviewer", 2, "local"),
+                              ApprovedModel("public-chat-model", 1, "public")])
+    gw = GovernedAIReview(s.policy, s.audit, registry, [OfflineRuleReviewer()])
+    files = {"src/scheduling/reminders.py": B3_CODE}
+
+    def req(level=2, model="offline-rule-reviewer"):
+        return ReviewRequest(B3_CHANGE, ORG, "front-desk", level, files, model)
+
+    done = gw.review(Principal(B3_DEVELOPER, True), req())
+    cases = [
+        ("The scheduling developer asks for a review of internal code (level 2) with the approved local reviewer",
+         done),
+        ("A front desk staff member without the developer role asks for a review",
+         gw.review(Principal("front-desk-staff-01", True), req())),
+        ("The developer sends code classified at level 3 (confidential)",
+         gw.review(Principal(B3_DEVELOPER, True), req(level=3))),
+        ("The developer picks a public chat model approved only for level 1",
+         gw.review(Principal(B3_DEVELOPER, True), req(model="public-chat-model"))),
+    ]
+    # LLM-assisted refactoring (Exh. 7 Years 1-2): the model proposes, the developer decides
+    proposal = gw.propose_refactor(Principal(B3_DEVELOPER, True),
+                                   RefactorRequest(B3_CHANGE, ORG, "front-desk", 2, files, "offline-rule-reviewer"))
+    reader_decision = gw.decide(proposal["proposal_id"], Principal("front-desk-staff-01", True), accept=True)
+    decision = gw.decide(proposal["proposal_id"], Principal(B3_DEVELOPER, True), accept=True)
+    usage = ai_usage_for_change(s.audit, B3_CHANGE)
+    manifest = json.loads(resources.files("samgf_showcase").joinpath("data/release-manifest.json")
+                          .read_text(encoding="utf-8"))
+    undeclared = dict(manifest, ai_assisted=False)
+    self_review = dict(manifest, approvals=[{"by": B3_DEVELOPER, "role": "release_manager"}])
+    gate = [
+        ("Release declares AI assistance; independent release manager and security officer approve",
+         evaluate_release(manifest, ai_usage=usage)),
+        ("Same release, but the manifest does not declare the AI use recorded in the audit trail",
+         evaluate_release(undeclared, ai_usage=usage)),
+        ("Same release, approved only by the developer who used the AI tool",
+         evaluate_release(self_review, ai_usage=usage)),
+    ]
+    events = s.audit.list_events()
+    dump = json.dumps(events)
+    out = {
+        "change": B3_CHANGE, "developer": B3_DEVELOPER, "file": "src/scheduling/reminders.py",
+        "code_before_screening": B3_CODE, "code_sent_to_model": done["sent"]["src/scheduling/reminders.py"],
+        "redactions": done["usage"]["redactions"],
+        "suggestions": [{"message": x["message"], "advisory": x["advisory"]} for x in done["suggestions"]],
+        "requests": [{"case": c, "status": r["status"], "reason": r["reason"]} for c, r in cases],
+        "release_gate": [{"case": c, "approved": r["approved"], "failures": r["failures"]} for c, r in gate],
+        "refactor": {"status": proposal["status"], "diff": proposal["diff"],
+                     "lines_added": proposal["usage"]["lines_added"],
+                     "model_saw_key": "synthetic-reminder-key-000" in proposal["sent"]["src/scheduling/reminders.py"],
+                     "non_developer_decision": reader_decision["status"], "decision": decision["status"],
+                     "decided_by": decision["decided_by"],
+                     "accepted_text_has_check": "require_department_role" in
+                                                decision["files"]["src/scheduling/reminders.py"]},
+        "ai_use_recorded_for_change": [u["kind"] for u in usage],
+        "audit": {"ai_review_events": sum(e["action"] == "code:ai_review" for e in events),
+                  "ai_refactor_events": sum(e["action"] == "code:ai_refactor" for e in events),
+                  "chain_intact": s.audit.verify_chain()["intact"],
+                  "code_or_output_in_audit": "synthetic-reminder-key" in dump or "department-scoped" in dump
+                                             or "require_department_role" in dump},
+        "note": "The reviewer is the framework's offline rule reviewer: it contains no AI. An organization "
+                "connects an approved model through the same path.",
+    }
+    db.close()
+    return out
+
+
 def date_(y, m, d):
     from datetime import date
     return date(y, m, d)
@@ -445,10 +706,19 @@ def compute(seed: int = SEED) -> dict:
     results = [target_1_duplicated_permission_logic(rng), target_2_access_misconfiguration(rng),
                target_3_manual_deployment_steps(rng)]
     t4, t5 = target_4_and_5_release(rng)
-    results += [t4, t5, target_6_support_tickets(rng), target_7_approval_time(rng),
+    t6 = target_6_support_tickets(rng)   # keep the order: each target draws from the same random stream
+    visibility, t7 = target_7_approval_time(rng)
+    results += [t4, t5, t6, t7,
                 target_8_legacy_dependencies(rng), target_9_audit_coverage(rng)]
+    # Exhibit 7 Years 1-2 metrics without a numeric target (computed last, so targets 1-9 are unchanged)
+    results += [target_10_vulnerability_backlog(rng)] + targets_11_12_workflow_visibility(visibility)
+    results.append(target_13_governed_ai_refactoring())   # uses no random draws
     for r in results:
-        if r.get("coverage"):
+        if r.get("directional"):
+            better = r["after"] > r["baseline"] if r.get("higher_is_better") else r["after"] < r["baseline"]
+            r["status"] = ("improved" if r.get("higher_is_better") or r["id"] != 10 else "decreased") if better \
+                else "not_improved"
+        elif r.get("coverage"):
             r["status"] = "meets" if r["after"] >= r["low"] else "below"
         elif r["change_pct"] is None:
             r["status"] = "n/a"
@@ -464,7 +734,8 @@ def compute(seed: int = SEED) -> dict:
             "units": [{"id": u[0], "department": u[1], "application": u[2], "pilot": i < PILOT}
                       for i, u in enumerate(CLINIC_UNITS)],
             "role_labels": ROLE_LABELS, "patient_data_level": PATIENT_DATA_LEVEL,
-            "pilot_departments": PILOT, "departments": len(DEPARTMENTS), "targets": results}
+            "pilot_departments": PILOT, "departments": len(DEPARTMENTS), "targets": results,
+            "b3_demonstration": demo_b3_governed_ai_review()}
 
 
 def run(out_dir: Path, seed: int = SEED) -> dict:

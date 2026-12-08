@@ -3,18 +3,18 @@ import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from crgf.aigov import ApprovedModel, ModelRegistry, prepare_prompt, redact, review_requirement, screen
-from crgf.anomaly import RulesConfig, evaluate, memberships_from_db, run_rules
-from crgf.audit import AuditTrail, validate_event
-from crgf.drift import ReleaseLedger, config_hash
-from crgf.inventory import dependency_footprint, scan_permission_logic
-from crgf.models import Principal
-from crgf.policy import PolicyEngine
-from crgf.release import evaluate_release
-from crgf.rolemodel import PolicyError, RoleModel, validate_policy
-from crgf.service import AccessDenied, GovernanceService
-from crgf.storage import Database
-from crgf.workflow import WorkflowEngine, WorkflowError, load_template, validate_definition
+from samgf.aigov import ApprovedModel, ModelRegistry, prepare_prompt, redact, review_requirement, screen
+from samgf.anomaly import RulesConfig, evaluate, memberships_from_db, run_rules
+from samgf.audit import AuditTrail, validate_event
+from samgf.drift import ReleaseLedger, config_hash
+from samgf.inventory import dependency_footprint, scan_permission_logic
+from samgf.models import Principal
+from samgf.policy import PolicyEngine
+from samgf.release import evaluate_release
+from samgf.rolemodel import PolicyError, RoleModel, validate_policy
+from samgf.service import AccessDenied, GovernanceService
+from samgf.storage import Database
+from samgf.workflow import WorkflowEngine, WorkflowError, load_template, validate_definition
 
 UTC = timezone.utc
 
@@ -211,7 +211,7 @@ class B1ReleaseGate(unittest.TestCase):
 
     def test_protected_change_needs_security_approval(self):
         m = self.manifest()
-        m["changed_files"].append("src/crgf/policies/reference-policy.json")
+        m["changed_files"].append("src/samgf/policies/reference-policy.json")
         self.assertFalse(evaluate_release(m)["approved"])
         m["approvals"].append({"by": "sec-1", "role": "security_officer"})
         self.assertTrue(evaluate_release(m)["approved"])

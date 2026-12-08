@@ -14,7 +14,7 @@ import uuid
 from datetime import datetime, timezone
 from importlib import resources
 
-SCHEMA_VERSION = "crgf.audit/1.0"
+SCHEMA_VERSION = "samgf.audit/1.0"
 GENESIS = "0" * 64
 OUTCOMES = ("allow", "deny", "error", "info")
 ACTOR_TYPES = ("person", "service", "ai_agent")
@@ -31,7 +31,7 @@ def _digest(fields: dict) -> str:
 
 
 def load_schema() -> dict:
-    return json.loads(resources.files("crgf").joinpath("schemas/audit-event.schema.json").read_text(encoding="utf-8"))
+    return json.loads(resources.files("samgf").joinpath("schemas/audit-event.schema.json").read_text(encoding="utf-8"))
 
 
 def validate_event(event: dict) -> list:
@@ -90,11 +90,14 @@ class AuditTrail:
                       [fields[k] for k in _HASHED] + [int(outcome == "allow"), fields["hash"]])
         return fields
 
-    def record(self, request, decision, source_module: str = "records-service", correlation_id: str = ""):
-        """Record a policy decision for a resource request."""
+    def record(self, request, decision, source_module: str = "records-service", correlation_id: str = "",
+               detail: str = ""):
+        """Record a policy decision for a resource request. ``detail`` (for example the names of the fields
+        released, never their values) is appended to the reason."""
         return self.emit(actor=request.actor.person_key, actor_type=request.actor.kind,
                          on_behalf_of=request.actor.on_behalf_of, action=request.action,
-                         outcome="allow" if decision.allowed else "deny", reason=decision.reason,
+                         outcome="allow" if decision.allowed else "deny",
+                         reason=f"{decision.reason}; {detail}" if detail else decision.reason,
                          organization=request.organization, department=request.resource_department,
                          resource_id=request.resource_id, data_level=request.data_level,
                          source_module=source_module, policy_version=decision.policy_version,

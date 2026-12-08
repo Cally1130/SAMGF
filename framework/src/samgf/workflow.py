@@ -26,7 +26,7 @@ class WorkflowError(ValueError):
 
 
 def load_template(name: str) -> dict:
-    return json.loads(resources.files("crgf").joinpath(f"workflows/{name}.json").read_text(encoding="utf-8"))
+    return json.loads(resources.files("samgf").joinpath(f"workflows/{name}.json").read_text(encoding="utf-8"))
 
 
 def _targets(step: dict) -> list:
@@ -218,6 +218,42 @@ class WorkflowEngine:
         inst = self._load(instance_id)
         return {k: inst[k] for k in ("instance_id", "status", "current_step", "history", "document",
                                      "created_at", "updated_at")}
+
+    def visibility_report(self, as_of=None) -> dict:
+        """Status of every instance of this workflow: where it is, whom it waits on and for how long, and how many
+        hand-offs the engine routed. This is the data an operational dashboard shows, and the basis for measuring
+        workflow visibility and manual coordination."""
+        as_of = datetime.fromisoformat(as_of) if isinstance(as_of, str) else (as_of or datetime.now(timezone.utc))
+        rows = self.db.connection.execute("SELECT instance_id FROM workflow_instances WHERE workflow_id=?",
+                                          (self.defn["workflow_id"],)).fetchall()
+        items, open_by_step = [], {}
+        for r in rows:
+            inst = self._load(r["instance_id"])
+            people = [h for h in inst["history"] if h["actor"] != "system"]
+            handoffs = sum(1 for a, b in zip(people, people[1:]) if a["actor"] != b["actor"])
+            if inst["status"] in self.defn["terminal"]:
+                handoffs += 1  # the outcome is routed back to the requester by the engine
+            item = {"instance_id": inst["instance_id"], "status": inst["status"], "current_step": inst["current_step"],
+                    "waiting_on_role": None, "waiting_hours": None, "routed_handoffs": handoffs,
+                    # every hand-off inside the engine is routed by it; none needs a person to forward the request
+                    "manual_handoffs": 0, "visible": False}
+            if inst["status"] == "in_progress":
+                step = self.steps[inst["current_step"]]
+                since = datetime.fromisoformat(inst["updated_at"])
+                item.update(waiting_on_role=step["role"], waiting_hours=round((as_of - since).total_seconds() / 3600, 1))
+                open_by_step[step["id"]] = open_by_step.get(step["id"], 0) + 1
+            # visible: anyone authorized can see where the request is and, if open, whom it waits on and since when
+            item["visible"] = bool(inst["current_step"] and inst["updated_at"] and
+                                   (inst["status"] != "in_progress" or item["waiting_on_role"]))
+            items.append(item)
+        n = len(items)
+        waits = [i["waiting_hours"] for i in items if i["waiting_hours"] is not None]
+        return {"workflow_id": self.defn["workflow_id"], "instances": n,
+                "open": sum(i["status"] == "in_progress" for i in items), "open_by_step": open_by_step,
+                "oldest_wait_hours": max(waits) if waits else None,
+                "share_visible_pct": 100.0 * sum(i["visible"] for i in items) / n if n else None,
+                "routed_handoffs": sum(i["routed_handoffs"] for i in items),
+                "manual_handoffs": sum(i["manual_handoffs"] for i in items), "items": items}
 
     def cycle_time_hours(self, instance_id) -> float | None:
         inst = self._load(instance_id)

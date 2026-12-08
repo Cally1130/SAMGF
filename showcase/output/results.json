@@ -1,8 +1,8 @@
 {
-  "framework_version": "0.2.0",
+  "framework_version": "0.3.0",
   "seed": 2027,
   "as_of": "2027-06-30",
-  "generated_at": "2026-12-07T22:53:29+00:00",
+  "generated_at": "2026-12-08T16:32:27+00:00",
   "synthetic": true,
   "contains_real_patient_data": false,
   "institution": "Synthetic Dental Clinic",
@@ -279,8 +279,8 @@
       "after": 24,
       "change_pct": 25.0,
       "assumptions": [
-        "Each of the 8 synthetic applications starts with the same 4 legacy dependencies.",
-        "The 2 pilot applications are modernized with the D1 playbook."
+        "Each of the clinic's 8 applications starts with the same 4 legacy dependencies (for example an unsupported practice-management connector and an old claims-file library).",
+        "The 2 pilot applications (scheduling, billing and claims) are modernized with the D1 playbook."
       ],
       "mechanism": "The D1 dependency inventory counted legacy and below-supported versions against a lifecycle catalog before and after modernization.",
       "status": "within"
@@ -304,6 +304,199 @@
       ],
       "mechanism": "5 of 5 modules emitted A2 events (7 events); the hash chain verified intact.",
       "status": "meets"
+    },
+    {
+      "id": 10,
+      "target": "Measurable decrease in known vulnerability backlog",
+      "low": null,
+      "high": null,
+      "directional": true,
+      "deliverables": [
+        "D1",
+        "B1"
+      ],
+      "unit": "known unresolved vulnerabilities in dependencies",
+      "baseline": 48,
+      "after": 40,
+      "change_pct": 16.666666666666664,
+      "assumptions": [
+        "Exhibit 7 sets no number for this metric (\"measurable decrease\"), so the result is reported as a decrease, not against a range.",
+        "Synthetic advisories: each legacy dependency version has 1-4 known vulnerabilities (70% with a fixed version available); each modern version has 0-1.",
+        "The 2 pilot applications replace their legacy dependencies under the D1 playbook (the same change as target 8); the other 6 keep theirs."
+      ],
+      "mechanism": "vulnerability_backlog read one dependency-scan report per application (pip-audit JSON format, as the B1 pipeline template produces): 48 open before and 40 after; 26 of those remaining have a fix available.",
+      "status": "decreased"
+    },
+    {
+      "id": 11,
+      "target": "Improved workflow visibility",
+      "low": null,
+      "high": null,
+      "directional": true,
+      "higher_is_better": true,
+      "deliverables": [
+        "C1"
+      ],
+      "unit": "% of requests whose step, waiting party and waiting time can be looked up",
+      "baseline": 0,
+      "after": 100,
+      "change_pct": null,
+      "change_text": "0% to 100% of requests",
+      "assumptions": [
+        "Exhibit 7 sets no number for these metrics, so results are reported as an improvement, not against a range.",
+        "Same 120 purchase requests as target 7, sent from all 8 departments to Clinic Administration.",
+        "Baseline: requests travel by e-mail, so where a request is can be found only by asking the people involved (0%)."
+      ],
+      "mechanism": "The C1 visibility report listed all 120 requests with their current step, the role each open request waits on and for how long; this is the data an operational dashboard shows.",
+      "status": "improved"
+    },
+    {
+      "id": 12,
+      "target": "Reduced manual coordination among departments",
+      "low": null,
+      "high": null,
+      "directional": true,
+      "deliverables": [
+        "C1"
+      ],
+      "unit": "manual hand-offs per request",
+      "baseline": 3.0,
+      "after": 0.0,
+      "change_pct": 100.0,
+      "assumptions": [
+        "Exhibit 7 sets no number for these metrics, so results are reported as an improvement, not against a range.",
+        "Same 120 purchase requests as target 7, sent from all 8 departments to Clinic Administration.",
+        "Baseline: each of the 3 hand-offs (to the office manager, to the clinic director, back to the requester) is a person forwarding an e-mail.",
+        "Status questions between departments are not counted in either case."
+      ],
+      "mechanism": "The C1 engine routed 2.3 hand-offs per request on average (fewer when small requests skip review) and none needed a person to forward the request.",
+      "status": "improved"
+    },
+    {
+      "id": 13,
+      "target": "Governed AI-assisted refactoring (milestone: embed LLM-assisted refactoring tools)",
+      "low": null,
+      "high": null,
+      "directional": true,
+      "higher_is_better": true,
+      "deliverables": [
+        "B3",
+        "A2",
+        "B1"
+      ],
+      "unit": "% of AI-assisted code changes that went through the governed path and were decided by a person",
+      "baseline": 0,
+      "after": 100,
+      "change_pct": null,
+      "change_text": "0% to 100% of AI-assisted changes",
+      "effect": {
+        "findings_before": 8,
+        "findings_after": 2,
+        "findings_fixed": 6
+      },
+      "proposals": {
+        "proposals_held": 7,
+        "accepted": 6,
+        "rejected": 1,
+        "refused_by_path": 1,
+        "refusal_reasons": {
+          "proposal_contains_protected_data_or_secrets": 1
+        },
+        "acceptance_rate_pct": 85.7
+      },
+      "assumptions": [
+        "Exhibit 7 names this Years 1-2 milestone but sets no metric for it, so the result is reported as a change, not against a range.",
+        "Baseline: developers in the 2 pilot departments use AI coding tools on their own, with no screening, audit record or recorded human decision, so none of the 8 AI-assisted changes is governed (0%).",
+        "8 synthetic endpoints in the 2 pilot applications check sign-in but not the department of the record; each is one AI-assisted change.",
+        "The model is simulated (no AI): it proposes the review rule's fix, and in one file also adds a hard-coded credential. The developer rejects one proposal because the endpoint is being retired."
+      ],
+      "mechanism": "refactoring_metrics read the audit trail: 8 of 8 AI-assisted changes went through the governed path (7 proposals held for a person, 6 accepted, 1 rejected; 1 refused because the proposal contained a credential). Effect: security findings of the review rule fell from 8 to 2 (6 fixed by accepted proposals); the hash chain verified intact.",
+      "status": "improved"
     }
-  ]
+  ],
+  "b3_demonstration": {
+    "change": "CHG-3107",
+    "developer": "front-desk-developer-a",
+    "file": "src/scheduling/reminders.py",
+    "code_before_screening": "def send_reminder(request, appointment_id):\n    if request.user.is_authenticated:\n        appointment = load_appointment(appointment_id)   # e.g. patient-0001, a placeholder\n        # test fixture: front desk contact frontdesk@example.invalid, 555-555-0100\n        api_key = \"synthetic-reminder-key-000\"\n        return queue_reminder(appointment, api_key)\n",
+    "code_sent_to_model": "def send_reminder(request, appointment_id):\n    if request.user.is_authenticated:\n        appointment = load_appointment(appointment_id)   # e.g. patient-0001, a placeholder\n        # test fixture: front desk contact [REDACTED:email], [REDACTED:us_phone]\n        [REDACTED:credential_assignment]\n        return queue_reminder(appointment, api_key)\n",
+    "redactions": {
+      "credential_assignment": 1,
+      "email": 1,
+      "us_phone": 1
+    },
+    "suggestions": [
+      {
+        "message": "Authentication found without recognized department-scoped authorization call; human review required.",
+        "advisory": true
+      }
+    ],
+    "requests": [
+      {
+        "case": "The scheduling developer asks for a review of internal code (level 2) with the approved local reviewer",
+        "status": "completed",
+        "reason": "advisory_review_completed"
+      },
+      {
+        "case": "A front desk staff member without the developer role asks for a review",
+        "status": "refused",
+        "reason": "agent_scope_exceeded"
+      },
+      {
+        "case": "The developer sends code classified at level 3 (confidential)",
+        "status": "refused",
+        "reason": "agent_scope_exceeded"
+      },
+      {
+        "case": "The developer picks a public chat model approved only for level 1",
+        "status": "refused",
+        "reason": "data_level_exceeds_model_approval"
+      }
+    ],
+    "release_gate": [
+      {
+        "case": "Release declares AI assistance; independent release manager and security officer approve",
+        "approved": true,
+        "failures": []
+      },
+      {
+        "case": "Same release, but the manifest does not declare the AI use recorded in the audit trail",
+        "approved": false,
+        "failures": [
+          "AI use is recorded in the audit trail for this change but the manifest does not declare it"
+        ]
+      },
+      {
+        "case": "Same release, approved only by the developer who used the AI tool",
+        "approved": false,
+        "failures": [
+          "the author approved their own release (separation of duties SOD-2)",
+          "no independent release approval",
+          "access-control or audit logic changed without a security approval",
+          "AI-assisted change has no human review by someone other than the author or the developer who used the AI tool"
+        ]
+      }
+    ],
+    "refactor": {
+      "status": "pending_human_decision",
+      "diff": "--- a/src/scheduling/reminders.py\n+++ b/src/scheduling/reminders.py\n@@ -1,5 +1,6 @@\n def send_reminder(request, appointment_id):\n     if request.user.is_authenticated:\n+        require_department_role(request.user)  # proposed: check the department of the stored record\n         appointment = load_appointment(appointment_id)   # e.g. patient-0001, a placeholder\n         # test fixture: front desk contact frontdesk@example.invalid, 555-555-0100\n         api_key = \"synthetic-reminder-key-000\"",
+      "lines_added": 1,
+      "model_saw_key": false,
+      "non_developer_decision": "refused",
+      "decision": "accepted",
+      "decided_by": "front-desk-developer-a",
+      "accepted_text_has_check": true
+    },
+    "ai_use_recorded_for_change": [
+      "review",
+      "refactor"
+    ],
+    "audit": {
+      "ai_review_events": 4,
+      "ai_refactor_events": 3,
+      "chain_intact": true,
+      "code_or_output_in_audit": false
+    },
+    "note": "The reviewer is the framework's offline rule reviewer: it contains no AI. An organization connects an approved model through the same path."
+  }
 }

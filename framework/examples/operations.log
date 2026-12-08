@@ -1,0 +1,6 @@
+2027-06-14T09:02:11Z WARN 403 authorization denied: user front-desk-staff-07 requested record in department billing
+2027-06-14T09:05:40Z ERROR 503 service timeout calling claims-file service (attempt 3)
+2027-06-14T09:06:02Z INFO nightly report completed
+2027-06-14T09:07:15Z ERROR directory sync failed for 2 accounts; contact helpdesk@example.invalid
+2027-06-14T09:09:30Z ERROR exception in reminder job; request logged with Bearer synthetic-token-0001
+2027-06-14T09:12:48Z ERROR template render failed for document approval request DOC-118

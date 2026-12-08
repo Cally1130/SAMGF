@@ -1,13 +1,13 @@
 import unittest
 from datetime import date
-from crgf.storage import Database
-from crgf.service import GovernanceService, AccessDenied
-from crgf.models import Principal, LegacyAccount, IdentityChange
-from crgf.migration import plan_merges, MigrationConflict
-from crgf.lifecycle import AccountLifecycle
-from crgf.analysis import review_source
-from crgf.release import release_decision
-from crgf.ops import triage
+from samgf.storage import Database
+from samgf.service import GovernanceService, AccessDenied
+from samgf.models import Principal, LegacyAccount, IdentityChange
+from samgf.migration import plan_merges, MigrationConflict
+from samgf.lifecycle import AccountLifecycle
+from samgf.analysis import review_source
+from samgf.release import release_decision
+from samgf.ops import triage
 
 class GovernanceTests(unittest.TestCase):
     def setUp(self):

@@ -1,7 +1,8 @@
 """Deliverable A1: Institutional Role and Permission Reference Model.
 
-Roles, permissions, data-level boundaries, explicit denies, separation-of-duties
-rules, service accounts and AI agents are declared once in a versioned policy
+Roles, permissions, data-level boundaries, field-level access (which fields of a
+record type each role may see), explicit denies, separation-of-duties rules,
+service accounts and AI agents are declared once in a versioned policy
 file (policy-as-code), validated, and tested before use. Applications ask this
 model for decisions instead of re-implementing role checks themselves.
 """
@@ -28,6 +29,7 @@ class RoleModel:
     separation_of_duties: tuple = ()
     service_accounts: dict = field(default_factory=dict)
     ai_agents: dict = field(default_factory=dict)
+    field_access: dict = field(default_factory=dict)
     tests: tuple = ()
 
     # ---------- loading ----------
@@ -44,6 +46,7 @@ class RoleModel:
             separation_of_duties=tuple(raw.get("separation_of_duties", [])),
             service_accounts=dict(raw.get("service_accounts", {})),
             ai_agents=dict(raw.get("ai_agents", {})),
+            field_access={t: dict(v) for t, v in raw.get("field_access", {}).items()},
             tests=tuple(raw.get("tests", [])),
         )
 
@@ -53,7 +56,7 @@ class RoleModel:
 
     @classmethod
     def reference(cls) -> "RoleModel":
-        text = resources.files("crgf").joinpath("policies/reference-policy.json").read_text(encoding="utf-8")
+        text = resources.files("samgf").joinpath("policies/reference-policy.json").read_text(encoding="utf-8")
         return cls.from_dict(json.loads(text))
 
     # ---------- queries ----------
@@ -85,6 +88,22 @@ class RoleModel:
         spec = self.service_accounts.get(account)
         return bool(spec) and permission in spec["permissions"] and data_level <= int(spec["max_data_level"])
 
+    def service_account_in_scope(self, account: str, organization: str, department: str,
+                                 resource_id: str = "") -> bool:
+        """A service account acts only inside the scopes it declares: an organization, its departments ("*" = all
+        departments of that organization) and, optionally, resource-identifier prefixes. No scopes = no access."""
+        for scope in self.service_accounts.get(account, {}).get("scopes", []):
+            if scope.get("organization") != organization:
+                continue
+            depts = scope.get("departments", [])
+            if "*" not in depts and department not in depts:
+                continue
+            prefixes = scope.get("resource_prefixes")
+            if prefixes and not any(resource_id.startswith(p) for p in prefixes):
+                continue
+            return True
+        return False
+
     def can_grant(self, granter_roles, role: str) -> bool:
         """Delegated administration: an app_admin may grant only the roles listed in may_grant."""
         return any(role in self.roles.get(r, {}).get("may_grant", []) and
@@ -94,12 +113,40 @@ class RoleModel:
         pair = {permission_a, permission_b}
         return [r["id"] for r in self.separation_of_duties if pair == set(r["permissions"])]
 
+    def visible_fields(self, record_type: str, roles, agent: str = ""):
+        """Minimum disclosure: the fields of a record type that the given roles may see.
+
+        Returns None when the policy declares no field rules for the record type (the whole record is returned,
+        as before field rules existed), or a set of field names ("*" = every field). A role also sees the fields
+        of the roles it inherits. An AI agent sees no more than its delegating user and, if the record type
+        names the agent, no more than the fields listed for it."""
+        rules = self.field_access.get(record_type) if record_type else None
+        if rules is None:
+            return None
+        seen = set()
+        for r in roles:
+            for name in _lineage(self.roles, r, set()):
+                seen.update(rules.get(name, []))
+        if agent and agent in rules:
+            seen = set(rules[agent]) if "*" in seen else seen & set(rules[agent])
+        return seen
+
     def run_tests(self) -> list:
         """Run the policy's own test cases. Returns one result per test."""
         results = []
         for t in self.tests:
             s = t["subject"]
-            if "agent" in s:
+            if "record_type" in t:   # field-level test: which requested fields the roles may see
+                vis = self.visible_fields(t["record_type"], s.get("roles", []))
+                got = sorted(t["fields"]) if vis is None or "*" in vis else sorted(f for f in t["fields"] if f in vis)
+                want = sorted(t["expect_fields"])
+                results.append({"name": t["name"], "expected": want, "got": got, "passed": got == want})
+                continue
+            if "service_account" in s:
+                ok = (self.service_account_allows(s["service_account"], t["permission"], t.get("data_level", 1))
+                      and self.service_account_in_scope(s["service_account"], s.get("organization", ""),
+                                                        s.get("department", ""), s.get("resource_id", "")))
+            elif "agent" in s:
                 ok = self.agent_allows(s["agent"], s.get("delegator_roles", []), t["permission"], t.get("data_level", 1))
             else:
                 ok = self.roles_allow(s.get("roles", []), t["permission"], t.get("data_level", 1))
@@ -157,10 +204,44 @@ def validate_policy(raw: dict) -> list:
                     errors.append(f"{kind} '{name}' uses undeclared permission '{p}'")
             if int(spec.get("max_data_level", 0)) not in levels:
                 errors.append(f"{kind} '{name}' has a max_data_level outside data_levels")
+    for name, spec in raw.get("service_accounts", {}).items():
+        scopes = spec.get("scopes")
+        if not isinstance(scopes, list) or not scopes:
+            errors.append(f"service_accounts '{name}' must declare at least one scope (organization and departments)")
+            continue
+        for sc in scopes:
+            if not isinstance(sc, dict) or not sc.get("organization") or "*" == sc.get("organization"):
+                errors.append(f"service_accounts '{name}' scope must name one organization: {sc}")
+            elif not isinstance(sc.get("departments"), list) or not sc["departments"]:
+                errors.append(f"service_accounts '{name}' scope must list departments (or [\"*\"]): {sc}")
+            elif "resource_prefixes" in sc and (not isinstance(sc["resource_prefixes"], list)
+                                                or not all(isinstance(p, str) and p for p in sc["resource_prefixes"])):
+                errors.append(f"service_accounts '{name}' resource_prefixes must be a list of prefixes")
+    principals = set(roles) | set(raw.get("ai_agents", {})) | set(raw.get("service_accounts", {}))
+    for rtype, rules in raw.get("field_access", {}).items():
+        if not isinstance(rules, dict):
+            errors.append(f"field_access '{rtype}' must map roles to field lists")
+            continue
+        for who, fields in rules.items():
+            if who not in principals:
+                errors.append(f"field_access '{rtype}' names unknown role or agent '{who}'")
+            if not isinstance(fields, list) or not all(isinstance(f, str) and f for f in fields):
+                errors.append(f"field_access '{rtype}' for '{who}' must be a list of field names")
     for name, spec in raw.get("ai_agents", {}).items():
         if not spec.get("requires_delegation", True):
             errors.append(f"ai_agent '{name}' must act on behalf of a user (requires_delegation)")
     return errors
+
+
+def _lineage(roles: dict, role: str, seen: set) -> list:
+    """The role and every role it inherits."""
+    if role in seen or role not in roles:
+        return []
+    seen.add(role)
+    out = [role]
+    for parent in roles[role].get("inherits", []):
+        out += _lineage(roles, parent, seen)
+    return out
 
 
 def _has_cycle(roles: dict, start: str) -> bool:

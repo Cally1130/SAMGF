@@ -3,19 +3,19 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "central-role-governance-framework"
-version = "0.2.0"
-description = "Portable, institution-neutral centralized role and identity governance reference framework"
+name = "secure-ai-assisted-modernization-governance-framework"
+version = "0.3.0"
+description = "Portable reference framework for secure, AI-assisted digital modernization and governance of institutional software in healthcare and public-serving organizations"
 requires-python = ">=3.10"
 license = "MIT"
 authors = [{name="Independent Research Reference"}]
 dependencies = []
 
 [project.scripts]
-crgf = "crgf.cli:main"
+samgf = "samgf.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-crgf = ["policies/*.json", "schemas/*.json", "workflows/*.json"]
+samgf = ["policies/*.json", "schemas/*.json", "workflows/*.json"]

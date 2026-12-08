@@ -1,4 +1,4 @@
-"""Command line: crgf-showcase --out showcase/output"""
+"""Command line: samgf-showcase --out showcase/output"""
 import argparse
 import json
 import sys
@@ -8,7 +8,7 @@ from .scenario import SEED, run
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(prog="crgf-showcase",
+    parser = argparse.ArgumentParser(prog="samgf-showcase",
                                      description="Run the synthetic dental clinic showcase and write the PDF report")
     parser.add_argument("--out", default="showcase/output", help="output folder (default: showcase/output)")
     parser.add_argument("--seed", type=int, default=SEED)

@@ -1,6 +1,6 @@
 # A2. Audit Traceability Schema
 
-Schema: `src/crgf/schemas/audit-event.schema.json` (`crgf.audit/1.0`). Library: `src/crgf/audit.py`.
+Schema: `src/samgf/schemas/audit-event.schema.json` (`samgf.audit/1.0`). Library: `src/samgf/audit.py`.
 
 ## Event content
 

@@ -26,8 +26,11 @@ OUT = ROOT / "test-results"
 # Test class -> deliverable it verifies (see docs/TEST_EVIDENCE.md)
 CLASS_DELIVERABLE = {
     "A1RoleModel": "A1", "A1Enforcement": "A1", "A2Audit": "A2", "A3Anomalies": "A3",
-    "B1ReleaseGate": "B1", "B2Drift": "B2", "B3GovernedAI": "B3", "C1Workflow": "C1",
-    "D1Inventory": "D1",
+    "B1ReleaseGate": "B1", "B2Drift": "B2", "B3GovernedAI": "B3", "B3GovernedAIReview": "B3", "B3GovernedAIRefactor": "B3",
+    "B3RefactoringMetrics": "B3",
+    "D1VulnerabilityBacklog": "D1", "C1WorkflowVisibility": "C1", "C1Workflow": "C1",
+    "D1Inventory": "D1", "A1FieldAccess": "A1", "OpsTriage": "core",
+    "A1ServiceAccountScope": "A1", "A1TrustedProvisioning": "A1", "D1MigrationExecution": "D1",
 }
 # Core tests in test_governance.py -> deliverable (or "core" for supporting modules)
 CORE_DELIVERABLE = {
@@ -47,7 +50,12 @@ CLI_CHECKS = [
     ("A1 policy-as-code tests", ["policy", "test"]),
     ("A1 policy validation", ["policy", "validate"]),
     ("B1 release gate on the example manifest", ["gate", "examples/release-manifest.json"]),
+    ("B3 governed AI review (offline reviewer, no AI service)",
+     ["ai-review", "examples/vulnerable_endpoint.py", "--change", "CHG-2041"]),
+    ("B3 governed AI refactoring proposal (offline reviewer, no AI service)",
+     ["ai-refactor", "examples/vulnerable_endpoint.py", "--change", "CHG-2041"]),
     ("C1 workflow template validation (document-approval)", ["workflow"]),
+    ("Operations triage on the example log (redacted, severity-ordered)", ["triage", "examples/operations.log"]),
 ]
 
 
@@ -99,8 +107,8 @@ def main() -> int:
     runner = unittest.TextTestRunner(stream=log, verbosity=2, resultclass=_Recorder)
     result = runner.run(suite)
 
-    import crgf
-    from crgf.cli import main as cli_main
+    import samgf
+    from samgf.cli import main as cli_main
     cli = []
     for label, argv in CLI_CHECKS:
         buf, old = io.StringIO(), sys.stdout
@@ -111,12 +119,12 @@ def main() -> int:
             code = exc.code
         finally:
             sys.stdout = old
-        cli.append({"check": label, "command": "crgf " + " ".join(argv), "exit_code": code or 0,
+        cli.append({"check": label, "command": "samgf " + " ".join(argv), "exit_code": code or 0,
                     "outcome": "pass" if not code else "fail", "output": buf.getvalue().strip()})
 
     dirty = _git("status", "--porcelain")
     env = {"run_at_utc": started, "python": platform.python_version(), "platform": platform.platform(),
-           "framework_version": crgf.__version__, "git_commit": _git("rev-parse", "--short", "HEAD"),
+           "framework_version": samgf.__version__, "git_commit": _git("rev-parse", "--short", "HEAD"),
            "uncommitted_changes": bool(dirty and dirty != "unavailable"),
            "data": "synthetic only; no real patient, employee or institutional data"}
     by_deliv: dict[str, dict] = {}
@@ -131,7 +139,7 @@ def main() -> int:
     data = {"environment": env, "summary": summary, "tests": result.records, "cli_checks": cli}
     (OUT / "test-results.json").write_text(json.dumps(data, indent=2), encoding="utf-8")
 
-    lines = ["CRGF test results", "=" * 17] + [f"{k}: {v}" for k, v in env.items()] + ["",
+    lines = ["SAMGF test results", "=" * 17] + [f"{k}: {v}" for k, v in env.items()] + ["",
              "Summary", "-------", json.dumps(summary, indent=2), "", "Unit tests (verbose log)",
              "------------------------", log.getvalue().rstrip(), "", "CLI deliverable checks",
              "----------------------"]

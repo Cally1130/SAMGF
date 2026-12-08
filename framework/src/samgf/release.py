@@ -34,8 +34,12 @@ def _gate_ok(value) -> bool:
     return value == "pass"
 
 
-def evaluate_release(manifest: dict, model=None, artifact_path: str | None = None) -> dict:
-    """Evaluate a release manifest. Returns {"approved": bool, "failures": [...], "checks": {...}}."""
+def evaluate_release(manifest: dict, model=None, artifact_path: str | None = None, ai_usage=None) -> dict:
+    """Evaluate a release manifest. Returns {"approved": bool, "failures": [...], "checks": {...}}.
+
+    ``ai_usage``: AI reviews recorded for this change (``aireview.ai_usage_for_change``, or the
+    ``ai-usage.json`` the CI template writes). Recorded AI use makes the change AI-assisted whether
+    or not the manifest declares it."""
     from .rolemodel import RoleModel
     model = model or RoleModel.reference()
     failures, checks = [], {}
@@ -86,9 +90,18 @@ def evaluate_release(manifest: dict, model=None, artifact_path: str | None = Non
     if touches_protected and not has("security:approve"):
         failures.append("access-control or audit logic changed without a security approval")
 
-    if manifest.get("ai_assisted"):
-        checks["ai_human_review"] = bool(approvals)
-        if not approvals:
-            failures.append("AI-assisted change has no human review by someone other than the author")
+    usage = list(ai_usage or [])
+    checks["ai_usage_recorded"] = len(usage)
+    if usage and not manifest.get("ai_assisted"):
+        failures.append("AI use is recorded in the audit trail for this change but the manifest does not declare it")
+    if any(u.get("change_id") != manifest.get("ticket") for u in usage):
+        failures.append("an AI usage record belongs to a different change")
+    if manifest.get("ai_assisted") or usage:
+        assisted = {author} | {u.get("on_behalf_of") for u in usage}
+        independent = [a for a in approvals if a.get("by") not in assisted]
+        checks["ai_human_review"] = bool(independent)
+        if not independent:
+            failures.append("AI-assisted change has no human review by someone other than the author "
+                            "or the developer who used the AI tool")
 
     return {"release": manifest.get("release"), "approved": not failures, "failures": failures, "checks": checks}

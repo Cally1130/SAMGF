@@ -1,27 +1,27 @@
-CRGF test results
+SAMGF test results
 =================
-run_at_utc: 2026-12-07T22:53:28+00:00
+run_at_utc: 2026-12-08T16:32:24+00:00
 python: 3.11.6
 platform: macOS-14.6.1-arm64-arm-64bit
-framework_version: 0.2.0
-git_commit: 1a5f162
+framework_version: 0.3.0
+git_commit: fafaedf
 uncommitted_changes: True
 data: synthetic only; no real patient, employee or institutional data
 
 Summary
 -------
 {
-  "tests_run": 48,
-  "passed": 48,
+  "tests_run": 86,
+  "passed": 86,
   "failed": 0,
   "errors": 0,
   "skipped": 0,
-  "cli_checks_passed": 4,
-  "cli_checks": 4,
+  "cli_checks_passed": 7,
+  "cli_checks": 7,
   "by_deliverable": {
     "A1": {
-      "tests": 22,
-      "passed": 22
+      "tests": 35,
+      "passed": 35
     },
     "A2": {
       "tests": 7,
@@ -40,26 +40,49 @@ Summary
       "passed": 1
     },
     "B3": {
-      "tests": 5,
-      "passed": 5
+      "tests": 21,
+      "passed": 21
     },
     "C1": {
-      "tests": 3,
-      "passed": 3
+      "tests": 4,
+      "passed": 4
     },
     "D1": {
-      "tests": 3,
-      "passed": 3
+      "tests": 9,
+      "passed": 9
     },
     "core": {
-      "tests": 1,
-      "passed": 1
+      "tests": 3,
+      "passed": 3
     }
   }
 }
 
 Unit tests (verbose log)
 ------------------------
+test_local_http_model_refactor_parses_fenced_file (test_ai_review.B3GovernedAIRefactor.test_local_http_model_refactor_parses_fenced_file) ... ok
+test_only_developers_may_request_or_decide (test_ai_review.B3GovernedAIRefactor.test_only_developers_may_request_or_decide) ... ok
+test_proposal_held_then_accepted_and_restored (test_ai_review.B3GovernedAIRefactor.test_proposal_held_then_accepted_and_restored) ... ok
+test_rejected_proposal_returns_nothing (test_ai_review.B3GovernedAIRefactor.test_rejected_proposal_returns_nothing) ... ok
+test_release_gate_counts_refactoring_as_ai_use (test_ai_review.B3GovernedAIRefactor.test_release_gate_counts_refactoring_as_ai_use) ... ok
+test_unsafe_proposals_refused (test_ai_review.B3GovernedAIRefactor.test_unsafe_proposals_refused) ... ok
+test_inactive_developer_refused (test_ai_review.B3GovernedAIReview.test_inactive_developer_refused) ... ok
+test_local_http_model_loopback_only_and_receives_redacted_code (test_ai_review.B3GovernedAIReview.test_local_http_model_loopback_only_and_receives_redacted_code) ... ok
+test_model_failure_audited_and_nothing_applied (test_ai_review.B3GovernedAIReview.test_model_failure_audited_and_nothing_applied) ... ok
+test_model_must_be_approved_for_data_level (test_ai_review.B3GovernedAIReview.test_model_must_be_approved_for_data_level) ... ok
+test_release_gate_uses_recorded_ai_usage (test_ai_review.B3GovernedAIReview.test_release_gate_uses_recorded_ai_usage) ... ok
+test_repository_above_agent_level_refused (test_ai_review.B3GovernedAIReview.test_repository_above_agent_level_refused) ... ok
+test_requester_without_developer_role_refused (test_ai_review.B3GovernedAIReview.test_requester_without_developer_role_refused) ... ok
+test_review_redacts_audits_and_is_advisory (test_ai_review.B3GovernedAIReview.test_review_redacts_audits_and_is_advisory) ... ok
+test_coverage_counts_only_changes_through_the_path_and_decided (test_ai_review.B3RefactoringMetrics.test_coverage_counts_only_changes_through_the_path_and_decided) ... ok
+test_effect_counts_findings_fixed_by_accepted_proposals (test_ai_review.B3RefactoringMetrics.test_effect_counts_findings_fixed_by_accepted_proposals) ... ok
+test_ai_agent_sees_no_more_than_its_user_and_its_own_list (test_data_boundary_and_ops.A1FieldAccess.test_ai_agent_sees_no_more_than_its_user_and_its_own_list) ... ok
+test_audit_names_released_and_withheld_fields_not_values (test_data_boundary_and_ops.A1FieldAccess.test_audit_names_released_and_withheld_fields_not_values) ... ok
+test_each_role_sees_only_its_fields (test_data_boundary_and_ops.A1FieldAccess.test_each_role_sees_only_its_fields) ... ok
+test_invalid_field_rules_rejected (test_data_boundary_and_ops.A1FieldAccess.test_invalid_field_rules_rejected) ... ok
+test_record_without_declared_type_is_returned_whole_and_denials_unchanged (test_data_boundary_and_ops.A1FieldAccess.test_record_without_declared_type_is_returned_whole_and_denials_unchanged) ... ok
+test_ordered_by_severity_and_routed (test_data_boundary_and_ops.OpsTriage.test_ordered_by_severity_and_routed) ... ok
+test_summaries_redacted_shortened_and_left_for_a_person (test_data_boundary_and_ops.OpsTriage.test_summaries_redacted_shortened_and_left_for_a_person) ... ok
 test_ai_agent_bounded_by_user_and_agent_scope (test_deliverables.A1Enforcement.test_ai_agent_bounded_by_user_and_agent_scope) ... ok
 test_data_level_boundary (test_deliverables.A1Enforcement.test_data_level_boundary) ... ok
 test_delegated_administration_is_audited (test_deliverables.A1Enforcement.test_delegated_administration_is_audited) ... ok
@@ -108,18 +131,33 @@ test_rejected_access_audited (test_governance.GovernanceTests.test_rejected_acce
 test_release_requires_approval_and_scan (test_governance.GovernanceTests.test_release_requires_approval_and_scan) ... ok
 test_review_flags_missing_authz (test_governance.GovernanceTests.test_review_flags_missing_authz) ... ok
 test_revoked_role (test_governance.GovernanceTests.test_revoked_role) ... ok
+test_report_shows_where_each_request_is_and_who_it_waits_on (test_roadmap_metrics.C1WorkflowVisibility.test_report_shows_where_each_request_is_and_who_it_waits_on) ... ok
+test_accepts_bare_list_and_empty (test_roadmap_metrics.D1VulnerabilityBacklog.test_accepts_bare_list_and_empty) ... ok
+test_counts_open_and_fixable_from_pip_audit_report (test_roadmap_metrics.D1VulnerabilityBacklog.test_counts_open_and_fixable_from_pip_audit_report) ... ok
+test_allowed_only_inside_declared_organization (test_trust_boundaries.A1ServiceAccountScope.test_allowed_only_inside_declared_organization) ... ok
+test_department_and_resource_scopes (test_trust_boundaries.A1ServiceAccountScope.test_department_and_resource_scopes) ... ok
+test_policy_without_scopes_rejected (test_trust_boundaries.A1ServiceAccountScope.test_policy_without_scopes_rejected) ... ok
+test_undeclared_action_refused_even_in_scope (test_trust_boundaries.A1ServiceAccountScope.test_undeclared_action_refused_even_in_scope) ... ok
+test_authorized_provisioning_is_audited (test_trust_boundaries.A1TrustedProvisioning.test_authorized_provisioning_is_audited) ... ok
+test_bootstrap_methods_are_marked_and_governed_paths_do_not_use_them (test_trust_boundaries.A1TrustedProvisioning.test_bootstrap_methods_are_marked_and_governed_paths_do_not_use_them) ... ok
+test_no_self_provisioning (test_trust_boundaries.A1TrustedProvisioning.test_no_self_provisioning) ... ok
+test_untrusted_callers_refused_and_audited (test_trust_boundaries.A1TrustedProvisioning.test_untrusted_callers_refused_and_audited) ... ok
+test_approved_batch_links_reconciles_conflicts_and_validates (test_trust_boundaries.D1MigrationExecution.test_approved_batch_links_reconciles_conflicts_and_validates) ... ok
+test_failed_validation_leaves_database_unchanged (test_trust_boundaries.D1MigrationExecution.test_failed_validation_leaves_database_unchanged) ... ok
+test_rollback_restores_earlier_state (test_trust_boundaries.D1MigrationExecution.test_rollback_restores_earlier_state) ... ok
+test_unapproved_or_unplanned_changes_refused (test_trust_boundaries.D1MigrationExecution.test_unapproved_or_unplanned_changes_refused) ... ok
 
 ----------------------------------------------------------------------
-Ran 48 tests in 0.045s
+Ran 86 tests in 1.144s
 
 OK
 
 CLI deliverable checks
 ----------------------
-[PASS] A1 policy-as-code tests: crgf policy test (exit 0)
+[PASS] A1 policy-as-code tests: samgf policy test (exit 0)
 {
-  "passed": 7,
-  "total": 7,
+  "passed": 19,
+  "total": 19,
   "results": [
     {
       "name": "reader may read internal data",
@@ -162,18 +200,122 @@ CLI deliverable checks
       "expected": "allow",
       "got": "allow",
       "passed": true
+    },
+    {
+      "name": "AI agent may review internal code for a developer",
+      "expected": "allow",
+      "got": "allow",
+      "passed": true
+    },
+    {
+      "name": "AI code review refused above internal level",
+      "expected": "deny",
+      "got": "deny",
+      "passed": true
+    },
+    {
+      "name": "AI code review needs a delegating developer",
+      "expected": "deny",
+      "got": "deny",
+      "passed": true
+    },
+    {
+      "name": "AI agent may propose a refactoring for a developer",
+      "expected": "allow",
+      "got": "allow",
+      "passed": true
+    },
+    {
+      "name": "AI refactoring needs a delegating developer",
+      "expected": "deny",
+      "got": "deny",
+      "passed": true
+    },
+    {
+      "name": "reader sees only the fields listed for it",
+      "expected": [
+        "assigned_unit",
+        "record_ref",
+        "status"
+      ],
+      "got": [
+        "assigned_unit",
+        "record_ref",
+        "status"
+      ],
+      "passed": true
+    },
+    {
+      "name": "editor sees its own fields plus the reader's",
+      "expected": [
+        "assigned_unit",
+        "contact_details",
+        "record_ref",
+        "status"
+      ],
+      "got": [
+        "assigned_unit",
+        "contact_details",
+        "record_ref",
+        "status"
+      ],
+      "passed": true
+    },
+    {
+      "name": "data steward sees every field",
+      "expected": [
+        "assigned_unit",
+        "billing_details",
+        "contact_details",
+        "notes",
+        "record_ref",
+        "status"
+      ],
+      "got": [
+        "assigned_unit",
+        "billing_details",
+        "contact_details",
+        "notes",
+        "record_ref",
+        "status"
+      ],
+      "passed": true
+    },
+    {
+      "name": "service account may act inside its declared organization",
+      "expected": "allow",
+      "got": "allow",
+      "passed": true
+    },
+    {
+      "name": "service account refused in another organization",
+      "expected": "deny",
+      "got": "deny",
+      "passed": true
+    },
+    {
+      "name": "service account refused for an undeclared permission",
+      "expected": "deny",
+      "got": "deny",
+      "passed": true
+    },
+    {
+      "name": "reader may not provision identities",
+      "expected": "deny",
+      "got": "deny",
+      "passed": true
     }
   ]
 }
 
-[PASS] A1 policy validation: crgf policy validate (exit 0)
+[PASS] A1 policy validation: samgf policy validate (exit 0)
 {
   "valid": true,
-  "policy": "crgf-reference@2027.1",
-  "roles": 10
+  "policy": "samgf-reference@2027.4",
+  "roles": 11
 }
 
-[PASS] B1 release gate on the example manifest: crgf gate examples/release-manifest.json (exit 0)
+[PASS] B1 release gate on the example manifest: samgf gate examples/release-manifest.json (exit 0)
 {
   "release": "1.4.0",
   "approved": true,
@@ -190,15 +332,207 @@ CLI deliverable checks
     "change_record": true,
     "release_approval": true,
     "protected_paths_changed": [
-      "src/crgf/policies/reference-policy.json"
+      "src/samgf/policies/reference-policy.json"
     ],
+    "ai_usage_recorded": 0,
     "ai_human_review": true
   }
 }
 
-[PASS] C1 workflow template validation (document-approval): crgf workflow (exit 0)
+[PASS] B3 governed AI review (offline reviewer, no AI service): samgf ai-review examples/vulnerable_endpoint.py --change CHG-2041 (exit 0)
+{
+  "status": "completed",
+  "reason": "advisory_review_completed",
+  "usage": {
+    "change_id": "CHG-2041",
+    "agent": "code-review-assistant",
+    "on_behalf_of": "developer-a",
+    "model": "offline-rule-reviewer",
+    "hosting": "local",
+    "data_level": 2,
+    "files": [
+      "examples/vulnerable_endpoint.py"
+    ],
+    "redactions": {},
+    "suggestions": 1,
+    "advisory": true,
+    "event_id": "427158f4-c4c7-46bb-8be8-4310896c5f4d",
+    "event_hash": "1fd38d52db2401fcc8404bc62b36cd39c6a867b60e55073745a9b050280474f3",
+    "occurred_at": "2026-12-08T16:32:26.077047+00:00"
+  },
+  "suggestions": [
+    {
+      "file": "examples/vulnerable_endpoint.py",
+      "message": "Authentication found without recognized department-scoped authorization call; human review required.",
+      "severity": "review",
+      "rule": "AUTH_WITHOUT_DEPARTMENT_AUTHZ",
+      "advisory": true
+    }
+  ],
+  "event_id": "427158f4-c4c7-46bb-8be8-4310896c5f4d",
+  "audit_event": {
+    "event_id": "427158f4-c4c7-46bb-8be8-4310896c5f4d",
+    "schema_version": "samgf.audit/1.0",
+    "occurred_at": "2026-12-08T16:32:26.077047+00:00",
+    "actor": {
+      "id": "code-review-assistant",
+      "type": "ai_agent",
+      "on_behalf_of": "developer-a"
+    },
+    "action": "code:ai_review",
+    "outcome": "allow",
+    "reason": "model=offline-rule-reviewer; hosting=local; redactions=0",
+    "resource": {
+      "id": "CHG-2041",
+      "organization": "example-org",
+      "department": "example-dept",
+      "data_level": 2
+    },
+    "source": {
+      "module": "ai-review"
+    },
+    "policy_version": "samgf-reference@2027.4",
+    "correlation_id": "CHG-2041",
+    "integrity": {
+      "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "hash": "1fd38d52db2401fcc8404bc62b36cd39c6a867b60e55073745a9b050280474f3"
+    }
+  }
+}
+
+[PASS] B3 governed AI refactoring proposal (offline reviewer, no AI service): samgf ai-refactor examples/vulnerable_endpoint.py --change CHG-2041 (exit 0)
+{
+  "status": "pending_human_decision",
+  "reason": "proposal_held_for_review",
+  "proposal_id": "prop-8d1efd1225b4",
+  "diff": "--- a/examples/vulnerable_endpoint.py\n+++ b/examples/vulnerable_endpoint.py\n@@ -1,4 +1,5 @@\n # Synthetic anti-pattern only, illustrating the failure class discussed for the modernization.\n def department_record(user, record):\n     if user.is_authenticated:\n+        require_department_role(user)  # proposed: check the department of the stored record\n         return record  # No department-scoped authorization: unsafe.",
+  "usage": {
+    "change_id": "CHG-2041",
+    "agent": "code-review-assistant",
+    "on_behalf_of": "developer-a",
+    "model": "offline-rule-reviewer",
+    "hosting": "local",
+    "data_level": 2,
+    "kind": "refactor",
+    "proposal_id": "prop-8d1efd1225b4",
+    "files": [
+      "examples/vulnerable_endpoint.py"
+    ],
+    "redactions": {},
+    "lines_added": 1,
+    "lines_removed": 0,
+    "advisory": true,
+    "event_id": "f33d78af-04d2-453e-83d2-4a0c692e4b76",
+    "event_hash": "113e7525dd41df2d912a0a7cd00c47b0221d66aee81175d72197d932cd97c0df",
+    "occurred_at": "2026-12-08T16:32:26.079042+00:00"
+  },
+  "event_id": "f33d78af-04d2-453e-83d2-4a0c692e4b76",
+  "note": "Proposal only. A person reviews the diff and applies it; nothing was written.",
+  "audit_event": {
+    "event_id": "f33d78af-04d2-453e-83d2-4a0c692e4b76",
+    "schema_version": "samgf.audit/1.0",
+    "occurred_at": "2026-12-08T16:32:26.079042+00:00",
+    "actor": {
+      "id": "code-review-assistant",
+      "type": "ai_agent",
+      "on_behalf_of": "developer-a"
+    },
+    "action": "code:ai_refactor",
+    "outcome": "allow",
+    "reason": "model=offline-rule-reviewer; hosting=local; redactions=0; files=1; lines_added=1; lines_removed=0; pending_human_decision",
+    "resource": {
+      "id": "prop-8d1efd1225b4",
+      "organization": "example-org",
+      "department": "example-dept",
+      "data_level": 2
+    },
+    "source": {
+      "module": "ai-review"
+    },
+    "policy_version": "samgf-reference@2027.4",
+    "correlation_id": "CHG-2041",
+    "integrity": {
+      "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "hash": "113e7525dd41df2d912a0a7cd00c47b0221d66aee81175d72197d932cd97c0df"
+    }
+  }
+}
+
+[PASS] C1 workflow template validation (document-approval): samgf workflow (exit 0)
 {
   "valid": true,
   "errors": []
+}
+
+[PASS] Operations triage on the example log (redacted, severity-ordered): samgf triage examples/operations.log (exit 0)
+{
+  "incidents": 5,
+  "by_category": {
+    "access": 1,
+    "identity": 1,
+    "availability": 1,
+    "general": 2
+  },
+  "by_queue": {
+    "access-governance": 1,
+    "identity-operations": 1,
+    "operations": 1,
+    "application-developers": 2
+  },
+  "redactions": 2,
+  "all_need_human_review": true,
+  "automatic_remediation": false,
+  "items": [
+    {
+      "line": 1,
+      "category": "access",
+      "severity": 3,
+      "queue": "access-governance",
+      "summary": "2027-06-14T09:02:11Z WARN 403 authorization denied: user front-desk-staff-07 requested record in department billing",
+      "redactions": 0,
+      "human_review": true,
+      "remediation": "requires_human_approval"
+    },
+    {
+      "line": 4,
+      "category": "identity",
+      "severity": 3,
+      "queue": "identity-operations",
+      "summary": "2027-06-14T09:07:15Z ERROR directory sync failed for 2 accounts; contact [REDACTED:email]",
+      "redactions": 1,
+      "human_review": true,
+      "remediation": "requires_human_approval"
+    },
+    {
+      "line": 2,
+      "category": "availability",
+      "severity": 2,
+      "queue": "operations",
+      "summary": "2027-06-14T09:05:40Z ERROR 503 service timeout calling claims-file service (attempt 3)",
+      "redactions": 0,
+      "human_review": true,
+      "remediation": "requires_human_approval"
+    },
+    {
+      "line": 5,
+      "category": "general",
+      "severity": 1,
+      "queue": "application-developers",
+      "summary": "2027-06-14T09:09:30Z ERROR exception in reminder job; request logged with Bearer [REDACTED:token]",
+      "redactions": 1,
+      "human_review": true,
+      "remediation": "requires_human_approval"
+    },
+    {
+      "line": 6,
+      "category": "general",
+      "severity": 1,
+      "queue": "application-developers",
+      "summary": "2027-06-14T09:12:48Z ERROR template render failed for document approval request DOC-118",
+      "redactions": 0,
+      "human_review": true,
+      "remediation": "requires_human_approval"
+    }
+  ]
 }
 

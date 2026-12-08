@@ -1,14 +1,14 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://example.invalid/crgf/audit-event/1.0",
-  "title": "CRGF Audit Traceability Event (Deliverable A2)",
+  "$id": "https://example.invalid/samgf/audit-event/1.0",
+  "title": "SAMGF Audit Traceability Event (Deliverable A2)",
   "description": "One security-relevant action: who, what, when, where, outcome and data category.",
   "type": "object",
   "required": ["event_id", "schema_version", "occurred_at", "actor", "action", "outcome", "reason",
                "resource", "source", "policy_version", "integrity"],
   "properties": {
     "event_id": {"type": "string", "description": "Unique event identifier (UUID)"},
-    "schema_version": {"const": "crgf.audit/1.0"},
+    "schema_version": {"const": "samgf.audit/1.0"},
     "occurred_at": {"type": "string", "format": "date-time", "description": "WHEN, in UTC"},
     "actor": {
       "type": "object",

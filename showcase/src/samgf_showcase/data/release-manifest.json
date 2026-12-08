@@ -4,7 +4,7 @@
   "ticket": "CHG-3107",
   "author": "front-desk-developer-a",
   "ai_assisted": true,
-  "changed_files": ["src/scheduling/reminders.py", "src/crgf/policies/reference-policy.json"],
+  "changed_files": ["src/scheduling/reminders.py", "src/samgf/policies/reference-policy.json"],
   "gates": {
     "unit_tests": "pass",
     "authorization_negative_tests": "pass",

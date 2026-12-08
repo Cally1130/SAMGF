@@ -3,20 +3,20 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "crgf-showcase"
+name = "samgf-showcase"
 version = "0.1.0"
-description = "Years 1-2 showcase of the Central Role Governance Framework on a synthetic dental clinic"
+description = "Years 1-2 showcase of the Secure AI-Assisted Modernization and Governance Framework on a synthetic dental clinic"
 requires-python = ">=3.10"
 license = "MIT"
-authors = [{name="Independent Research Reference"}]
+authors = [{name = "Yingxin Su"}]
 # The framework is installed separately from ../framework (pip install -e framework)
-dependencies = ["central-role-governance-framework>=0.2.0", "reportlab>=4.0"]
+dependencies = ["secure-ai-assisted-modernization-governance-framework>=0.2.0", "reportlab>=4.0"]
 
 [project.scripts]
-crgf-showcase = "crgf_showcase.cli:main"
+samgf-showcase = "samgf_showcase.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-crgf_showcase = ["workflows/*.json", "data/*.json"]
+samgf_showcase = ["workflows/*.json", "data/*.json"]

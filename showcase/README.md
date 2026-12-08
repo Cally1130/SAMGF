@@ -1,7 +1,7 @@
-# CRGF Years 1-2 Showcase: a synthetic dental clinic
+# SAMGF Years 1-2 Showcase: a synthetic dental clinic
 
 This folder is separate from the framework (`../framework`). It is a consumer of the framework: it imports the
-public `crgf` package, the way an adopting organization would, and adds only its own scenario, workflow template,
+public `samgf` package, the way an adopting organization would, and adds only its own scenario, workflow template,
 example release manifest and PDF report. Nothing in the framework depends on it.
 
 ## Run it
@@ -11,7 +11,7 @@ From the repository root:
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 python -m pip install -e framework -e showcase     # the showcase also installs reportlab
-crgf-showcase --out showcase/output                # or: python -m crgf_showcase --out showcase/output
+samgf-showcase --out showcase/output                # or: python -m samgf_showcase --out showcase/output
 cd showcase && python -m unittest discover -s tests -v
 ```
 
@@ -19,17 +19,17 @@ cd showcase && python -m unittest discover -s tests -v
 
 | Path | What it is |
 |---|---|
-| `src/crgf_showcase/scenario.py` | The synthetic clinic and the nine before/after measurements |
-| `src/crgf_showcase/report_pdf.py` | The PDF report |
-| `src/crgf_showcase/workflows/dental-supply-approval.json` | The clinic's purchase-approval workflow (a C1 definition) |
-| `src/crgf_showcase/data/release-manifest.json` | A synthetic release of the clinic's scheduling application (used by target 3) |
-| `src/crgf_showcase/cli.py` | The `crgf-showcase` command |
-| `tests/test_showcase.py` | Checks the template is valid against the framework's policy, results are reproducible, the release gate ran, and no real patient data is used |
+| `src/samgf_showcase/scenario.py` | The synthetic clinic and the thirteen before/after measurements |
+| `src/samgf_showcase/report_pdf.py` | The PDF report |
+| `src/samgf_showcase/workflows/dental-supply-approval.json` | The clinic's purchase-approval workflow (a C1 definition) |
+| `src/samgf_showcase/data/release-manifest.json` | A synthetic release of the clinic's scheduling application (used by target 3 and the B3 demonstration) |
+| `src/samgf_showcase/cli.py` | The `samgf-showcase` command |
+| `tests/test_showcase.py` | Checks the template is valid against the framework's policy, results are reproducible, the release gate ran, the B3 demonstration behaves as expected, and no real patient data is used |
 | `output/` | `results.json` and `Years1-2_Showcase_Report.pdf` |
 
 ## Before and after the framework
 
-`crgf-showcase` builds one **synthetic dental clinic** and measures each Years 1-2 target twice: once as the
+`samgf-showcase` builds one **synthetic dental clinic** and measures each Years 1-2 target twice: once as the
 clinic works **before** adopting the framework (the baseline), and once **after** the Years 1-2 pilot has
 adopted it. Both runs use the same generated data and a fixed random seed (2027), so the results are reproducible.
 
@@ -77,20 +77,59 @@ adopted it. Both runs use the same generated data and a fixed random seed (2027)
 | 7 | Every supply or equipment purchase request (gloves, sterilization pouches, an intraoral camera) is reviewed by the office manager and approved by the clinic director by e-mail, with 4-16 hours before each person notices it: 27.5 hours on average. | The C1 purchase-approval template (`dental-supply-approval`) routes requests in the application (1-8 hours to notice), and requests at or below 10,000 skip review. | 27.5 to 10.8 hours | C1 |
 | 8 | Each application carries 4 legacy or unsupported dependencies (such as an unsupported practice-management connector and an old claims-file library): 32 in all. | The 2 pilot applications are modernized with the D1 playbook; the dependency inventory recounts them. | 32 to 24 dependencies | D1 |
 | 9 | The clinic's integrated modules keep their own log formats; none emits the standard A2 event. | Appointment scheduling, role administration, identity lifecycle, workflow and release ledger all emit hash-chained A2 events. | 0% to 100% coverage | A2 |
+| 10 | Each application's legacy dependencies carry known, unresolved vulnerabilities: 48 across the 8 applications (synthetic advisories, in the dependency-scan report format the B1 pipeline produces). | The 2 pilot applications replace their legacy dependencies under the D1 playbook; `vulnerability_backlog` recounts each application's scan report. | 48 to 40 vulnerabilities | D1, B1 |
+| 11 | Purchase requests travel by e-mail; where a request is can be found only by asking (0% visible). | The C1 status report shows every request's step, whom it waits on and for how long. | 0% to 100% of requests | C1 |
+| 12 | Each request needs 3 manual hand-offs: someone forwards it to the office manager, then to the clinic director, then back to the requester. | The C1 engine routes each hand-off (2.3 per request on average, fewer when small requests skip review). | 3.0 to 0.0 manual hand-offs per request | C1 |
+| 13 | Developers in the 2 pilot departments use AI coding tools on their own: none of 8 AI-assisted changes is screened, audited or decided by a person (0% governed). Each of 8 endpoints checks sign-in but not the record's department. | Each change goes through the governed refactoring path (`propose_refactor`, `decide`) with a simulated model; `refactoring_metrics` reads the audit trail. One proposal adds a hard-coded credential and is refused; the developer rejects one and accepts six. | 0% to 100% of AI-assisted changes governed; security findings 8 to 2 | B3, A2, B1 |
 
 Results compared with the roadmap targets: 1 and 8 fall within their target ranges; 2, 3, 4, 5 and 7 are above
-them; 6 is below (only 2 of 8 applications offer delegated administration); 9 meets full coverage.
+them; 6 is below (only 2 of 8 applications offer delegated administration); 9 meets full coverage. Exhibit 7 states
+targets 10-12 without a number ("measurable decrease", "improved", "reduced"), and names the milestone behind
+target 13 ("embed LLM-assisted refactoring tools") with no metric, so these four are reported as changes (all
+improved) rather than against a range. Target 12's result is an upper bound: it counts only
+forwarded requests, not status questions between departments.
+
+## Governed AI-assisted code review and refactoring (B3 demonstration)
+
+Target 13 measures B3's refactoring milestone across the pilot; this section shows each control on one change. A
+developer of the clinic's scheduling application asks for an AI review of change `CHG-3107`. The code contains a
+synthetic test fixture with a placeholder e-mail address, phone number and key, so the screening has something to
+find. Every request goes through the framework's governed path (`samgf.aireview`):
+
+| Request | Result |
+|---|---|
+| The scheduling developer, internal code (level 2), the approved local reviewer | **Completed.** E-mail, phone and key redacted before the code left; one advisory suggestion (authentication without a department authorization check) |
+| A front desk staff member without the developer role | **Refused** (agent scope exceeded) |
+| The developer, code classified at level 3 | **Refused** (agent scope exceeded) |
+| The developer, a public chat model approved only for level 1 | **Refused** (data level exceeds the model's approval) |
+
+| Release of the change | Gate |
+|---|---|
+| AI assistance declared; independent release manager and security officer approve | **Approved** |
+| The manifest does not declare the AI use recorded in the audit trail | **Blocked** |
+| Approved only by the developer who used the AI tool | **Blocked** |
+
+**AI-proposed refactoring** (the roadmap's Years 1-2 milestone "embed LLM-assisted refactoring tools"): the
+developer asks for a refactoring of the same file. The proposal (one added department authorization check) is
+held, not applied. A front desk staff member's attempt to accept it is refused; the developer accepts it. The model
+saw only redacted code; the original values are restored only in the accepted text, which the developer applies.
+The release gate counts both the review and the refactoring as AI use for the change.
+
+All requests, the refactoring proposal and both decisions are in the audit trail with the developer they were made for; the hash chain is intact; the code
+and the model's output are not stored there. The reviewer is the framework's offline rule reviewer, which contains
+no AI. An organization connects its approved model through the same path.
 
 ## Outputs
 
-- `output/results.json`: every baseline, result, assumption and mechanism check.
+- `output/results.json`: every baseline, result, assumption and mechanism check, and the B3 demonstration.
 - `output/Years1-2_Showcase_Report.pdf`: a chart of each result against its target range, a summary
-  table, one section per target with its assumptions, the 14-step release procedure, and limitations.
+  table, one section per target with its assumptions, the B3 demonstration, the 14-step release procedure, and
+  limitations.
 
 ## Reading the results
 
 The scenario's choices (pilot size, injected error rates, notice delays, request mix) decide how large each
-change is; edit them in `src/crgf_showcase/scenario.py` and the results change. A synthetic clinic has none of a real
+change is; edit them in `src/samgf_showcase/scenario.py` and the results change. A synthetic clinic has none of a real
 pilot's adoption effort, so a result above its target range shows what the mechanism can do, not what to expect.
 The showcase demonstrates that each deliverable works and how each target will be measured. A pilot records its
 own baseline before adoption and measures against it.

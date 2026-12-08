@@ -49,6 +49,9 @@ class PolicyEngine:
         if actor.kind == "service":
             if not self.model.service_account_allows(actor.person_key, request.action, request.data_level):
                 return deny("service_account_not_permitted")
+            if not self.model.service_account_in_scope(actor.person_key, request.organization,
+                                                       request.resource_department, request.resource_id):
+                return deny("service_account_out_of_scope")
             return Decision(True, "authorized_service_account", self.VERSION)
 
         if actor.kind == "ai_agent":

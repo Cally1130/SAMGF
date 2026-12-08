@@ -4,8 +4,12 @@
   role checks instead of calling the central policy (roadmap target 1).
 * ``dependency_footprint`` counts legacy or unsupported dependencies against a
   lifecycle catalog (roadmap target 8).
+* ``vulnerability_backlog`` counts the known, unresolved vulnerabilities in an
+  application's dependencies from a dependency-scan report (the pip-audit JSON the
+  B1 pipeline template produces), for the roadmap's "measurable decrease in known
+  vulnerability backlog".
 
-Both are pattern-based heuristics for planning and before/after measurement;
+The first two are pattern-based heuristics for planning and before/after measurement;
 they do not prove the absence of local authorization logic.
 """
 from __future__ import annotations
@@ -79,3 +83,22 @@ def dependency_footprint(requirements_text: str, catalog: dict) -> dict:
         elif entry.get("min_supported") and version and version_tuple(version) < version_tuple(entry["min_supported"]):
             legacy.append({"name": name, "version": version, "reason": f"below supported {entry['min_supported']}"})
     return {"dependencies": len(deps), "legacy_or_unsupported": legacy, "count": len(legacy)}
+
+
+def vulnerability_backlog(report) -> dict:
+    """Known, unresolved vulnerabilities in one application's dependencies.
+
+    ``report`` is a dependency-scan report in pip-audit's JSON format, either
+    ``{"dependencies": [{"name", "version", "vulns": [{"id", "fix_versions", ...}]}]}`` or the older bare list.
+    A vulnerability counts as open while the scanned version is affected; ``fixable`` means a fixed version exists.
+    The count is only as complete as the scanner's advisory data."""
+    deps = report.get("dependencies", []) if isinstance(report, dict) else list(report or [])
+    open_vulns, packages = [], set()
+    for d in deps:
+        for v in d.get("vulns", []) or []:
+            open_vulns.append({"package": d.get("name"), "version": d.get("version"), "id": v.get("id"),
+                               "fixable": bool(v.get("fix_versions"))})
+            packages.add(d.get("name"))
+    fixable = sum(v["fixable"] for v in open_vulns)
+    return {"open": len(open_vulns), "fixable": fixable, "no_fix_available": len(open_vulns) - fixable,
+            "packages_affected": len(packages), "vulnerabilities": open_vulns}

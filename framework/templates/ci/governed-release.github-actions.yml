@@ -2,13 +2,16 @@
 #
 # Copy into .github/workflows/ of an institutional application and adjust the
 # marked lines. Each job produces evidence; the final "release-gate" job writes
-# a release manifest and runs `crgf gate`, which fails closed (see src/crgf/release.py).
+# a release manifest and runs `samgf gate`, which fails closed (see src/samgf/release.py).
 #
 # Security gates: unit + negative authorization tests, static analysis,
 # dependency scanning, secret scanning, SBOM, signed build artifact.
 # Compliance checkpoints: change record (ticket id) in the PR title, required
 # approvals through a protected GitHub Environment, and a security approval when
 # access-control or audit paths change (enforced by the gate from changed files).
+# Governed AI review (Deliverable B3): an advisory AI review runs through the
+# governed path (samgf.aireview); its usage record goes to the gate, which then
+# requires an independent human review. AI output never blocks or merges anything.
 #
 # Tool versions are examples. Pin them to versions your institution has approved.
 
@@ -65,6 +68,31 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+  ai-review:
+    # Advisory only (B3). Code is screened and redacted before any model sees it; the model must be
+    # approved for the repository's data level; the request is written to the A2 audit trail.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: python -m pip install secure-ai-assisted-modernization-governance-framework  # ADJUST: install source
+      # ADJUST: the change ticket, the repository's data level, and the model. The default model is the
+      # offline rule reviewer (no AI service). For an approved local model add --model local-model --endpoint URL.
+      # In production, run reviews through your organization's governed AI gateway and export the usage for
+      # the change from its audit store (samgf.aireview.ai_usage_for_change), so AI use outside CI is counted too.
+      - run: |
+          mkdir -p evidence
+          files=$(git diff --name-only origin/${{ github.base_ref }}...HEAD -- '*.py')
+          if [ -n "$files" ]; then
+            samgf ai-review $files --change "${{ vars.CHANGE_TICKET }}" --data-level 2 \
+              --usage-out evidence/ai-usage.json > evidence/ai-review.json || true
+          fi
+      - uses: actions/upload-artifact@v4
+        with: {name: evidence-ai-review, path: evidence/}
+
   build-sbom-sign:
     needs: [tests, static-analysis, dependency-scan, secret-scan]
     runs-on: ubuntu-latest
@@ -99,9 +127,13 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - uses: actions/download-artifact@v4
-      - run: python -m pip install central-role-governance-framework  # ADJUST: install source
+      - run: python -m pip install secure-ai-assisted-modernization-governance-framework  # ADJUST: install source
       # ADJUST: build the manifest from your evidence files and your approval records.
       # scripts/build_manifest.py is institution-specific; it must read real results,
       # never hard-code "pass".
       - run: python scripts/build_manifest.py --evidence . --out release-manifest.json
-      - run: crgf gate release-manifest.json --artifact dist/*.whl
+      # With AI use recorded for the change, the gate requires a reviewer other than the author and the developer
+      # who used the AI tool.
+      - run: |
+          usage=""; [ -f evidence-ai-review/ai-usage.json ] && usage="--ai-usage evidence-ai-review/ai-usage.json"
+          samgf gate release-manifest.json --artifact dist/*.whl $usage
